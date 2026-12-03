@@ -153,6 +153,12 @@ function DatabaseListPage() {
             <button className="link-button" onClick={() => navigate("/thai")}>
               Add Thai cards →
             </button>
+            <button
+              className="link-button"
+              onClick={() => navigate("/thai/record")}
+            >
+              Record Thai Language →
+            </button>
           </div>
         </div>
         {ipStatus === "ready" && externalIp && (

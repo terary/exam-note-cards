@@ -1,33 +1,40 @@
 #!/usr/bin/env python3
 """Turn one English phrase list into Thai clips and a zip, then offer to copy it to the server.
 
-Translation uses the macOS Translation framework on this machine. The script does not
-call Google. It speaks the Thai with the Kanya voice. It does not use phrase-processing.
+Translation uses Google Cloud Translation. The clip uses Google Cloud Text-to-Speech
+with a male Thai voice. The script does not use phrase-processing.
 """
 
 from __future__ import annotations
 
 import argparse
+import base64
 import json
+import os
 import re
 import shutil
 import subprocess
 import sys
 import tempfile
 import unicodedata
+import urllib.error
+import urllib.request
 import zipfile
 from dataclasses import dataclass
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT_DIR = ROOT / "output"
-DEFAULT_VOICE = "Kanya"
+DEFAULT_VOICE = "th-TH-Chirp3-HD-Charon"
 REMOTE = "192.168.0.198"
 REMOTE_DIR = "/home/terary/exam-note-cards/docs-living/phrase-processing-batch/output"
 AUDIO_NAME = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*\.m4a$")
 LIST_MARKER = re.compile(r"^(?:[-*]|\d+\.)\s+")
-TRANSLATOR_SWIFT = Path(__file__).with_name("translate_thai.swift")
-TRANSLATOR_BIN = OUTPUT_DIR / ".cache" / "translate-thai"
+ARROW = re.compile(r"\s+(?:->|=>)\s+")
+THAI_CHAR = re.compile(r"[\u0e00-\u0e7f]")
+GABBY_ROOT = Path("/Users/tmac/restored-backup/tmc/projects/gabby-soundex-comparator")
+TRANSLATE_URL = "https://translation.googleapis.com/language/translate/v2"
+SPEAK_URL = "https://texttospeech.googleapis.com/v1/text:synthesize"
 
 
 @dataclass
@@ -35,6 +42,16 @@ class PhraseRow:
     english: str
     thai: str
     audio: str
+
+
+@dataclass
+class ConversationRow:
+    prompt: str
+    prompt_thai: str
+    prompt_audio: str
+    reply: str
+    reply_thai: str
+    reply_audio: str
 
 
 def main() -> int:
@@ -49,7 +66,7 @@ def main() -> int:
     parser.add_argument(
         "--voice",
         default=DEFAULT_VOICE,
-        help=f"macOS voice name (default: {DEFAULT_VOICE})",
+        help=f"Google Cloud Text-to-Speech voice name (default: {DEFAULT_VOICE})",
     )
     parser.add_argument(
         "--refresh",
@@ -63,25 +80,34 @@ def main() -> int:
         print(f"Input file not found: {input_path}", file=sys.stderr)
         return 1
 
-    missing = [tool for tool in ("say", "afconvert") if shutil.which(tool) is None]
-    if missing:
-        print(
-            f"Missing macOS tool: {', '.join(missing)}. This script runs on macOS.",
-            file=sys.stderr,
-        )
+    if shutil.which("afconvert") is None:
+        print("Missing macOS tool: afconvert. This script runs on macOS.", file=sys.stderr)
         return 1
-    if not voice_installed(args.voice):
-        print(
-            f"Voice {args.voice!r} is not installed. Run: say -v '?'",
-            file=sys.stderr,
-        )
-        return 1
+    try:
+        translate_key = read_key(key_path("GOOGLE_TRANSLATE_KEY_FILE", GABBY_ROOT / "PoCs/text-translation/api-key"))
+        speak_key = read_key(key_path("GOOGLE_TTS_KEY_FILE", GABBY_ROOT / "PoCs/server/api-key"))
+    except RuntimeError as exc:
+        return stop(str(exc))
 
-    phrases = read_phrases(input_path)
-    if not phrases:
-        print(f"No phrases in {input_path}", file=sys.stderr)
+    try:
+        kind, entries = read_batch(input_path)
+    except RuntimeError as exc:
+        return stop(str(exc))
+    if not entries:
+        label = "conversations" if kind == "conversations" else "phrases"
+        print(f"No {label} in {input_path}", file=sys.stderr)
         return 1
+    if kind == "conversations":
+        return build_conversations(
+            input_path,
+            entries,
+            args.voice,
+            args.refresh,
+            translate_key,
+            speak_key,
+        )
 
+    phrases = entries
     work_dir = OUTPUT_DIR / input_path.stem
     audio_dir = work_dir / "audio"
     table_path = work_dir / "table.md"
@@ -91,17 +117,8 @@ def main() -> int:
     existing = read_table(table_path)
     rows: list[PhraseRow] = []
     taken = reserved_filenames(audio_dir, existing, [english for english, _thai in phrases])
-    needs_translation = any(
-        not supplied_thai and (args.refresh or english not in existing)
-        for english, supplied_thai in phrases
-    )
-    if needs_translation:
-        try:
-            prepare_translator()
-        except (OSError, RuntimeError, subprocess.CalledProcessError) as exc:
-            return stop(f"Translation is unavailable: {exc}")
-
     print(f"{len(phrases)} phrase(s) from {input_path.name}")
+    print(f"Voice: {args.voice}")
     for index, (english, supplied_thai) in enumerate(phrases, start=1):
         prefix = f"[{index}/{len(phrases)}]"
         prior = existing.get(english)
@@ -123,13 +140,13 @@ def main() -> int:
                 thai = prior.thai
             else:
                 print(f"{prefix} translating {english}")
-                thai = translate_to_thai(english)
+                thai = translate_to_thai(english, translate_key)
 
             audio_name = prior.audio if prior else allocate_name(english, taken)
             taken.add(audio_name)
             print(f"{prefix} {english}")
             print(f"    {thai} -> {audio_name}")
-            synthesize(thai, audio_dir / audio_name, args.voice)
+            synthesize(thai, audio_dir / audio_name, args.voice, speak_key)
             rows.append(PhraseRow(english, thai, audio_name))
         except (OSError, RuntimeError, subprocess.CalledProcessError) as exc:
             return stop(f"{prefix} failed: {exc}")
@@ -148,64 +165,85 @@ def stop(message: str) -> int:
     return 1
 
 
-def prepare_translator() -> None:
-    if shutil.which("swiftc") is None:
-        raise RuntimeError("swiftc is not installed. Install the Xcode Command Line Tools.")
-    binary = translator_binary()
-    result = subprocess.run([str(binary), "--check"], capture_output=True, text=True, check=False)
-    if result.returncode != 0:
-        detail = (result.stderr or result.stdout).strip() or "translation check failed"
-        raise RuntimeError(detail)
+def key_path(env_name: str, fallback: Path) -> Path:
+    override = os.environ.get(env_name, "").strip()
+    return Path(override).expanduser() if override else fallback
 
 
-def translator_binary() -> Path:
-    TRANSLATOR_BIN.parent.mkdir(parents=True, exist_ok=True)
-    swift_mtime = TRANSLATOR_SWIFT.stat().st_mtime
-    if TRANSLATOR_BIN.is_file() and TRANSLATOR_BIN.stat().st_mtime >= swift_mtime:
-        return TRANSLATOR_BIN
-    print("Compiling the local translator…")
-    subprocess.run(
-        [
-            "swiftc",
-            "-O",
-            "-parse-as-library",
-            "-o",
-            str(TRANSLATOR_BIN),
-            str(TRANSLATOR_SWIFT),
-        ],
-        check=True,
+def read_key(path: Path) -> str:
+    if not path.is_file():
+        raise RuntimeError(f"API key file not found: {path}")
+    raw = path.read_text(encoding="utf-8").strip()
+    if not raw or raw.startswith("{"):
+        raise RuntimeError(f"{path.name} must be one API key on a single line")
+    return raw
+
+
+def redact(message: str, *secrets: str) -> str:
+    cleaned = message
+    for secret in secrets:
+        if secret:
+            cleaned = cleaned.replace(secret, "[redacted]")
+    return cleaned
+
+
+def google_json(url: str, key: str, payload: dict) -> dict:
+    request = urllib.request.Request(
+        url,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={"Content-Type": "application/json", "X-Goog-Api-Key": key},
+        method="POST",
     )
-    return TRANSLATOR_BIN
+    try:
+        with urllib.request.urlopen(request, timeout=60) as response:
+            return json.load(response)
+    except urllib.error.HTTPError as exc:
+        detail = exc.read().decode("utf-8", errors="replace")[:500]
+        raise RuntimeError(redact(f"Google HTTP {exc.code}: {detail}", key)) from None
+    except urllib.error.URLError as exc:
+        raise RuntimeError(redact(f"Google request failed: {exc.reason}", key)) from None
 
 
-def translate_to_thai(text: str) -> str:
+def translate_to_thai(text: str, key: str) -> str:
     if len(text) > 500:
         raise RuntimeError(f"phrase is longer than 500 characters: {text!r}")
-    result = subprocess.run(
-        [str(translator_binary())],
-        input=text + "\n",
-        capture_output=True,
-        text=True,
-        check=False,
+    payload = google_json(
+        TRANSLATE_URL,
+        key,
+        {"q": text, "source": "en", "target": "th", "format": "text"},
     )
-    if result.returncode != 0:
-        detail = (result.stderr or result.stdout).strip() or "translation failed"
-        raise RuntimeError(detail)
-    thai = result.stdout.strip()
+    translations = payload.get("data", {}).get("translations", [])
+    thai = translations[0].get("translatedText", "").strip() if translations else ""
     if not thai:
         raise RuntimeError(f"empty translation for {text!r}")
     return thai
 
 
-def read_phrases(path: Path) -> list[tuple[str, str]]:
+def read_batch(path: Path) -> tuple[str, list[tuple[str, str]]]:
     phrases: list[tuple[str, str]] = []
+    pairs: list[tuple[str, str]] = []
     seen: set[str] = set()
+    content = 0
+    pair_count = 0
     text = path.read_text(encoding="utf-8-sig")
     for raw in text.splitlines():
         line = raw.strip()
         if not line or line.startswith("#"):
             continue
         line = LIST_MARKER.sub("", line, count=1).strip()
+        if not line:
+            continue
+        content += 1
+        pair = split_conversation(line)
+        if pair:
+            pair_count += 1
+            key = f"{pair[0]}\n{pair[1]}"
+            if key in seen:
+                print(f"Skipping duplicate: {pair[0]} -> {pair[1]}")
+                continue
+            seen.add(key)
+            pairs.append(pair)
+            continue
         english, thai = split_phrase(line)
         if not english or english in seen:
             if english in seen:
@@ -213,7 +251,123 @@ def read_phrases(path: Path) -> list[tuple[str, str]]:
             continue
         seen.add(english)
         phrases.append((english, thai))
-    return phrases
+    if pair_count and pair_count != content:
+        raise RuntimeError(
+            "This file mixes single phrases and conversation lines. "
+            "A conversation line is `prompt -> reply`. Use one shape for the whole file."
+        )
+    if pair_count:
+        return "conversations", pairs
+    return "phrases", phrases
+
+
+def split_conversation(line: str) -> tuple[str, str] | None:
+    parts = ARROW.split(line, maxsplit=1)
+    if len(parts) != 2:
+        return None
+    prompt, reply = parts[0].strip(), parts[1].strip()
+    if not prompt or not reply:
+        return None
+    return prompt, reply
+
+
+def has_thai(text: str) -> bool:
+    return THAI_CHAR.search(text) is not None
+
+
+def fixed_thai(side: str) -> str:
+    _english, supplied = split_phrase(side)
+    if supplied:
+        return supplied
+    if has_thai(side):
+        return side.strip()
+    return ""
+
+
+def build_conversations(
+    input_path: Path,
+    pairs: list[tuple[str, str]],
+    voice: str,
+    refresh: bool,
+    translate_key: str,
+    speak_key: str,
+) -> int:
+    work_dir = OUTPUT_DIR / input_path.stem
+    audio_dir = work_dir / "audio"
+    table_path = work_dir / "table.md"
+    zip_path = OUTPUT_DIR / f"{input_path.stem}.zip"
+    audio_dir.mkdir(parents=True, exist_ok=True)
+
+    existing = read_conversation_table(table_path)
+    rows: list[ConversationRow] = []
+    taken = reserved_conversation_filenames(audio_dir, existing, pairs)
+    print(f"{len(pairs)} conversation(s) from {input_path.name}")
+    print(f"Voice: {voice}")
+    for index, (prompt, reply) in enumerate(pairs, start=1):
+        prefix = f"[{index}/{len(pairs)}]"
+        key = f"{prompt}\n{reply}"
+        prior = existing.get(key)
+        try:
+            prompt_fixed = fixed_thai(prompt)
+            reply_fixed = fixed_thai(reply)
+            prompt_ready = prior and (audio_dir / prior.prompt_audio).is_file()
+            reply_ready = prior and (audio_dir / prior.reply_audio).is_file()
+            wording_unchanged = bool(
+                prior
+                and (not prompt_fixed or prompt_fixed == prior.prompt_thai)
+                and (not reply_fixed or reply_fixed == prior.reply_thai)
+            )
+            if prior and prompt_ready and reply_ready and not refresh and wording_unchanged:
+                print(f"{prefix} kept {prior.prompt_audio} -> {prior.reply_audio}")
+                rows.append(prior)
+                continue
+
+            prompt_thai = spoken_thai(
+                prompt, prompt_fixed, prior.prompt_thai if prior else "", refresh, translate_key, prefix
+            )
+            reply_thai = spoken_thai(
+                reply, reply_fixed, prior.reply_thai if prior else "", refresh, translate_key, prefix
+            )
+            prompt_audio = prior.prompt_audio if prior else allocate_name(prompt, taken)
+            taken.add(prompt_audio)
+            reply_audio = prior.reply_audio if prior else allocate_name(reply, taken)
+            taken.add(reply_audio)
+            print(f"{prefix} {prompt}")
+            print(f"    {prompt_thai} -> {prompt_audio}")
+            print(f"    {reply}")
+            print(f"    {reply_thai} -> {reply_audio}")
+            synthesize(prompt_thai, audio_dir / prompt_audio, voice, speak_key)
+            synthesize(reply_thai, audio_dir / reply_audio, voice, speak_key)
+            rows.append(
+                ConversationRow(
+                    prompt, prompt_thai, prompt_audio, reply, reply_thai, reply_audio
+                )
+            )
+        except (OSError, RuntimeError, subprocess.CalledProcessError) as exc:
+            return stop(f"{prefix} failed: {exc}")
+
+    write_conversation_table(table_path, input_path, rows)
+    write_conversation_zip(zip_path, input_path, rows, audio_dir)
+    print(f"Wrote {table_path}")
+    print(f"Wrote {zip_path}")
+    offer_push(zip_path)
+    return 0
+
+
+def spoken_thai(
+    source: str,
+    fixed: str,
+    prior_thai: str,
+    refresh: bool,
+    translate_key: str,
+    prefix: str,
+) -> str:
+    if fixed:
+        return fixed
+    if prior_thai and not refresh:
+        return prior_thai
+    print(f"{prefix} translating {source}")
+    return translate_to_thai(source, translate_key)
 
 
 def split_phrase(line: str) -> tuple[str, str]:
@@ -238,6 +392,28 @@ def read_table(path: Path) -> dict[str, PhraseRow]:
         if english in {"English", "---"} or not thai or not AUDIO_NAME.fullmatch(audio):
             continue
         rows[english] = PhraseRow(english, thai, audio)
+    return rows
+
+
+def read_conversation_table(path: Path) -> dict[str, ConversationRow]:
+    rows: dict[str, ConversationRow] = {}
+    if not path.is_file():
+        return rows
+    for raw in path.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if not line.startswith("|"):
+            continue
+        cells = split_row(line)
+        if len(cells) != 6:
+            continue
+        prompt, prompt_thai, prompt_audio, reply, reply_thai, reply_audio = cells
+        if prompt in {"Prompt", "---"} or not prompt_thai or not reply_thai:
+            continue
+        if not AUDIO_NAME.fullmatch(prompt_audio) or not AUDIO_NAME.fullmatch(reply_audio):
+            continue
+        rows[f"{prompt}\n{reply}"] = ConversationRow(
+            prompt, prompt_thai, prompt_audio, reply, reply_thai, reply_audio
+        )
     return rows
 
 
@@ -284,6 +460,7 @@ def write_zip(
         source_label = str(source)
     manifest = {
         "version": 1,
+        "kind": "phrases",
         "source": source_label,
         "items": [
             {"english": row.english, "thai": row.thai, "audio": row.audio}
@@ -299,6 +476,94 @@ def write_zip(
         )
         for row in rows:
             archive.write(audio_dir / row.audio, f"audio/{row.audio}")
+
+
+def write_conversation_table(path: Path, source: Path, rows: list[ConversationRow]) -> None:
+    try:
+        source_label = source.relative_to(ROOT).as_posix()
+    except ValueError:
+        source_label = str(source)
+    lines = [
+        "# Batch conversations",
+        "",
+        f"Source: `{source_label}`",
+        "",
+        "| Prompt | Prompt Thai | Prompt audio | Reply | Reply Thai | Reply audio |",
+        "| --- | --- | --- | --- | --- | --- |",
+    ]
+    for row in rows:
+        lines.append(
+            "| "
+            + " | ".join(
+                [
+                    escape_cell(row.prompt),
+                    escape_cell(row.prompt_thai),
+                    row.prompt_audio,
+                    escape_cell(row.reply),
+                    escape_cell(row.reply_thai),
+                    row.reply_audio,
+                ]
+            )
+            + " |"
+        )
+    lines.append("")
+    path.write_text("\n".join(lines), encoding="utf-8")
+
+
+def write_conversation_zip(
+    zip_path: Path,
+    source: Path,
+    rows: list[ConversationRow],
+    audio_dir: Path,
+) -> None:
+    try:
+        source_label = source.relative_to(ROOT).as_posix()
+    except ValueError:
+        source_label = str(source)
+    manifest = {
+        "version": 1,
+        "kind": "conversation",
+        "source": source_label,
+        "items": [
+            {
+                "prompt": row.prompt,
+                "promptThai": row.prompt_thai,
+                "promptAudio": row.prompt_audio,
+                "reply": row.reply,
+                "replyThai": row.reply_thai,
+                "replyAudio": row.reply_audio,
+            }
+            for row in rows
+        ],
+    }
+    if zip_path.exists():
+        zip_path.unlink()
+    with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+        archive.writestr(
+            "manifest.json",
+            json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
+        )
+        written: set[str] = set()
+        for row in rows:
+            for name in (row.prompt_audio, row.reply_audio):
+                if name in written:
+                    continue
+                written.add(name)
+                archive.write(audio_dir / name, f"audio/{name}")
+
+
+def reserved_conversation_filenames(
+    audio_dir: Path,
+    existing: dict[str, ConversationRow],
+    pairs: list[tuple[str, str]],
+) -> set[str]:
+    names = {path.name for path in audio_dir.glob("*.m4a")}
+    for prompt, reply in pairs:
+        prior = existing.get(f"{prompt}\n{reply}")
+        if prior:
+            names.add(prior.prompt_audio)
+            names.add(prior.reply_audio)
+    return names
 
 
 def offer_push(zip_path: Path) -> None:
@@ -355,47 +620,31 @@ def slugify(text: str) -> str:
     return ascii_text or "phrase"
 
 
-def voice_installed(voice: str) -> bool:
-    result = subprocess.run(
-        ["say", "-v", "?"],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    listing = f"{result.stdout}\n{result.stderr}"
-    return re.search(rf"^{re.escape(voice)}(?:\s|\()", listing, re.MULTILINE) is not None
-
-
-def synthesize(thai: str, destination: Path, voice: str) -> None:
+def synthesize(thai: str, destination: Path, voice: str, key: str) -> None:
     destination.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.NamedTemporaryFile(
-        suffix=".aiff",
-        dir=destination.parent,
-        delete=False,
-    ) as handle:
-        aiff_path = Path(handle.name)
-    text_path = aiff_path.with_suffix(".txt")
+    payload = google_json(
+        SPEAK_URL,
+        key,
+        {
+            "input": {"text": thai},
+            "voice": {"languageCode": "th-TH", "name": voice},
+            "audioConfig": {"audioEncoding": "LINEAR16"},
+        },
+    )
+    encoded = payload.get("audioContent")
+    if not encoded:
+        raise RuntimeError(f"no audio returned for {thai!r}")
+    wav_bytes = base64.b64decode(encoded)
+    with tempfile.NamedTemporaryFile(suffix=".wav", dir=destination.parent, delete=False) as handle:
+        wav_path = Path(handle.name)
     try:
-        text_path.write_text(thai + "\n", encoding="utf-8")
+        wav_path.write_bytes(wav_bytes)
         subprocess.run(
-            ["say", "-v", voice, "-o", str(aiff_path), "-f", str(text_path)],
-            check=True,
-        )
-        subprocess.run(
-            [
-                "afconvert",
-                str(aiff_path),
-                str(destination),
-                "-f",
-                "m4af",
-                "-d",
-                "aac",
-            ],
+            ["afconvert", str(wav_path), str(destination), "-f", "m4af", "-d", "aac"],
             check=True,
         )
     finally:
-        aiff_path.unlink(missing_ok=True)
-        text_path.unlink(missing_ok=True)
+        wav_path.unlink(missing_ok=True)
     if not destination.is_file() or destination.stat().st_size == 0:
         raise RuntimeError(f"audio file was not written: {destination.name}")
 

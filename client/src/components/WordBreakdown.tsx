@@ -1,3 +1,4 @@
+import { cloneElement, isValidElement, type ReactNode } from "react";
 import type { ThaiPhraseBreakdown, ThaiWordBreakdown } from "../types";
 
 function joinParts(parts: string[] | null | undefined): string {
@@ -103,6 +104,7 @@ function RomanizedLine({ breakdown }: { breakdown: ThaiPhraseBreakdown }) {
   return (
     <p className="breakdown-source breakdown-romanized">
       <span>
+        <span className="breakdown-label">phonem: </span>
         {words.map((syllables, wordIndex) => (
           <span key={wordIndex}>
             {wordIndex > 0 && ", "}
@@ -119,6 +121,48 @@ function RomanizedLine({ breakdown }: { breakdown: ThaiPhraseBreakdown }) {
       </span>
       <ToneKey />
     </p>
+  );
+}
+
+function englishGloss(answerText: string | undefined): string {
+  if (!answerText) {
+    return "";
+  }
+  return answerText
+    .split(/\n\s*\n/)
+    .map((part) => part.trim())
+    .filter((part) => part.length > 0)
+    .slice(1)
+    .join("\n\n");
+}
+
+function MoreInfoMeaning({
+  breakdown,
+  answerText,
+  meaning,
+}: {
+  breakdown: ThaiPhraseBreakdown;
+  answerText?: string;
+  meaning?: string;
+}) {
+  const practice = breakdown.practice;
+  const gloss = practice?.gloss || meaning || breakdown.meaning || englishGloss(answerText);
+  const label = practice?.kind === "particle" ? "closes" : "meaning";
+  return (
+    <div className="breakdown-gloss">
+      <p className="breakdown-note">
+        <span className="breakdown-label">{label}:</span> {gloss}
+      </p>
+      {practice && practice.kind === "particle" && (
+        <p className="breakdown-note">sentence-final particle</p>
+      )}
+      {practice && practice.examples.length > 0 && (
+        <p className="breakdown-note">
+          <span className="breakdown-label">example of:</span>{" "}
+          {practice.examples.join(", ")}
+        </p>
+      )}
+    </div>
   );
 }
 
@@ -161,46 +205,90 @@ function WordSections({ breakdown }: { breakdown: ThaiPhraseBreakdown }) {
   );
 }
 
-function WordBreakdown({
+function MoreInfo({
   breakdown,
   answerText,
+  meaning,
+  usageNote,
 }: {
   breakdown: ThaiPhraseBreakdown;
   answerText?: string;
+  meaning?: string;
+  usageNote?: string;
 }) {
-  const syllables = (
-    <>
+  return (
+    <details className="more-info">
+      <summary>More info</summary>
       <p className="breakdown-source">
         {breakdown.segmenter} · {breakdown.text}
       </p>
       <RomanizedLine breakdown={breakdown} />
-      {breakdown.practice ? (
-        <PracticeNote breakdown={breakdown} />
-      ) : (
-        answerText && <div className="breakdown-answer">{answerText}</div>
+      <MoreInfoMeaning
+        breakdown={breakdown}
+        answerText={answerText}
+        meaning={meaning}
+      />
+      {usageNote && (
+        <p className="breakdown-note breakdown-usage">
+          <span className="breakdown-label">notes:</span> {usageNote}
+        </p>
       )}
+      <WordSections breakdown={breakdown} />
+    </details>
+  );
+}
+
+function placeInfo(heard: ReactNode | undefined, info: ReactNode): ReactNode {
+  if (isValidElement<{ children?: ReactNode }>(heard)) {
+    return cloneElement(heard, {}, info);
+  }
+  return (
+    <>
+      {heard}
+      {info}
     </>
   );
+}
 
-  if (answerText) {
+function WordBreakdown({
+  breakdown,
+  answerText,
+  meaning,
+  usageNote,
+  heard,
+  prompt = false,
+}: {
+  breakdown: ThaiPhraseBreakdown;
+  answerText?: string;
+  meaning?: string;
+  usageNote?: string;
+  heard?: ReactNode;
+  prompt?: boolean;
+}) {
+  const info = (
+    <MoreInfo
+      breakdown={breakdown}
+      answerText={answerText}
+      meaning={meaning}
+      usageNote={usageNote}
+    />
+  );
+  const heardWithInfo = placeInfo(heard, info);
+
+  if (prompt) {
     return (
       <div className="pronunciation-prompt">
-        {syllables}
-        <details className="more-info">
-          <summary>More info</summary>
-          <WordSections breakdown={breakdown} />
-        </details>
+        {breakdown.practice ? (
+          <PracticeNote breakdown={breakdown} />
+        ) : (
+          answerText && <div className="breakdown-answer">{answerText}</div>
+        )}
+        {heardWithInfo}
       </div>
     );
   }
 
-  return (
-    <details className="more-info">
-      <summary>More info</summary>
-      {syllables}
-      <WordSections breakdown={breakdown} />
-    </details>
-  );
+  return <>{heardWithInfo}</>;
 }
 
 export default WordBreakdown;

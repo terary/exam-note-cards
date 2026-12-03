@@ -46,9 +46,9 @@ async function bootstrap() {
   try {
     await extractZip(zipPath, extracted);
     const thaiCards = app.get(ThaiCardsService);
-    const counts = await thaiCards.importSoundbiteBundle(extracted);
+    const counts = await thaiCards.importBundle(extracted);
     logger.log(
-      `Imported ${zipPath}: ${counts.inserted} inserted, ${counts.skipped} already in the deck`
+      `Imported ${zipPath} into ${counts.deck}: ${counts.inserted} inserted, ${counts.skipped} already in the deck`
     );
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unknown error";

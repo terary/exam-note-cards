@@ -8,16 +8,29 @@ import {
   Put,
   Res,
   UploadedFile,
+  UploadedFiles,
   UseInterceptors,
 } from "@nestjs/common";
-import { FileInterceptor } from "@nestjs/platform-express";
+import { FileFieldsInterceptor, FileInterceptor } from "@nestjs/platform-express";
 import { Response } from "express";
 import { Question } from "./interfaces";
-import { AudioUpload, ThaiCardsService } from "./thai-cards.service";
+import {
+  AudioUpload,
+  RecordedSoundbiteAnalysis,
+  ThaiCardsService,
+} from "./thai-cards.service";
 
 const audioUpload = FileInterceptor("audio", {
   limits: { fileSize: 25 * 1024 * 1024 },
 });
+
+const conversationUpload = FileFieldsInterceptor(
+  [
+    { name: "promptAudio", maxCount: 1 },
+    { name: "replyAudio", maxCount: 1 },
+  ],
+  { limits: { fileSize: 25 * 1024 * 1024 } }
+);
 
 @Controller()
 export class ThaiCardsController {
@@ -74,6 +87,80 @@ export class ThaiCardsController {
     return this.thaiCardsService.replaceSoundbiteAudio(questionId, file);
   }
 
+  @Post("thai/heard-soundex")
+  @UseInterceptors(audioUpload)
+  heardSoundex(@UploadedFile() file: AudioUpload): Promise<{
+    transcript: string;
+    words: { word: string; syllables?: { text?: string }[] }[];
+    message?: string;
+  }> {
+    this.logger.log("POST /thai/heard-soundex - Reading a recording");
+    return this.thaiCardsService.heardSoundex(file);
+  }
+
+  @Post("thai/recorded-soundbites/analyze")
+  @UseInterceptors(audioUpload)
+  analyzeRecordedSoundbite(
+    @UploadedFile() file: AudioUpload
+  ): Promise<RecordedSoundbiteAnalysis> {
+    this.logger.log(
+      "POST /thai/recorded-soundbites/analyze - Reading a recording"
+    );
+    return this.thaiCardsService.analyzeRecording(file);
+  }
+
+  @Post("thai/recorded-soundbites")
+  @UseInterceptors(audioUpload)
+  createRecordedSoundbite(
+    @UploadedFile() file: AudioUpload,
+    @Body() body: { notes?: string }
+  ): Promise<Question> {
+    this.logger.log(
+      "POST /thai/recorded-soundbites - Saving a recorded sound bite"
+    );
+    return this.thaiCardsService.createRecordedSoundbite(file, body?.notes);
+  }
+
+  @Get("thai/conversations")
+  listConversations(): Promise<Question[]> {
+    return this.thaiCardsService.listConversations();
+  }
+
+  @Post("thai/conversations")
+  @UseInterceptors(conversationUpload)
+  createConversation(
+    @UploadedFiles()
+    files: { promptAudio?: AudioUpload[]; replyAudio?: AudioUpload[] },
+    @Body() body: { prompt?: string; reply?: string }
+  ): Promise<Question> {
+    this.logger.log("POST /thai/conversations - Creating a conversation pair");
+    return this.thaiCardsService.createConversation(
+      files?.promptAudio?.[0],
+      files?.replyAudio?.[0],
+      {
+        prompt: body?.prompt ?? "",
+        reply: body?.reply ?? "",
+      }
+    );
+  }
+
+  @Put("thai/conversations/:questionId/audio")
+  @UseInterceptors(audioUpload)
+  replaceConversationAudio(
+    @Param("questionId") questionId: string,
+    @UploadedFile() file: AudioUpload,
+    @Body() body: { side?: string }
+  ): Promise<Question> {
+    this.logger.log(
+      `PUT /thai/conversations/${questionId}/audio - Replacing conversation audio`
+    );
+    return this.thaiCardsService.replaceConversationAudio(
+      questionId,
+      body?.side ?? "",
+      file
+    );
+  }
+
   @Get("thai-audio/:filename")
   serveAudio(@Param("filename") filename: string, @Res() res: Response): void {
     const fullPath = this.thaiCardsService.resolveAudioFile(filename);
@@ -82,7 +169,8 @@ export class ThaiCardsController {
       return;
     }
     res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
-    res.setHeader("Content-Type", "audio/mp4");
+    const contentType = filename.endsWith(".webm") ? "audio/webm" : "audio/mp4";
+    res.setHeader("Content-Type", contentType);
     res.sendFile(fullPath, (error) => {
       if (error && !res.headersSent) {
         res.status(404).type("text/plain").send("Audio file not found");

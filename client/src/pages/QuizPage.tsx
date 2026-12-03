@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import HeardSoundex from "../components/HeardSoundex";
 import QuizStats from "../components/QuizStats";
 import WordBreakdown from "../components/WordBreakdown";
 import { useAppDispatch, useAppSelector } from "../hooks";
@@ -15,6 +16,12 @@ import "../App.css";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import rehypeSanitize from "rehype-sanitize";
+
+function phraseMeaning(questionText: string): string | undefined {
+  const match = questionText.match(/How to say in Thai "([^"]*)"/);
+  const english = match?.[1]?.trim();
+  return english || undefined;
+}
 
 function QuizPage() {
   const { databaseId, questionId } = useParams<{
@@ -37,6 +44,8 @@ function QuizPage() {
   const [specificQuestionError, setSpecificQuestionError] = useState<
     string | null
   >(null);
+  const promptAudioRef = useRef<HTMLAudioElement>(null);
+  const replyAudioRef = useRef<HTMLAudioElement>(null);
 
   // Handle loading a specific question by ID
   useEffect(() => {
@@ -122,6 +131,13 @@ function QuizPage() {
   }, [quizState.status, navigate]);
 
   const isPronunciation = databaseId === "database-thai-pronunciation";
+  const isConversation = databaseId === "database-thai-conversations";
+  const isPhrase = databaseId === "database-thai-phrases";
+
+  const currentQuestion = questionId
+    ? specificQuestion
+    : quizState.currentQuestion;
+  const answerRevealed = quizState.answerRevealed;
 
   if (!databaseId) {
     return (
@@ -132,11 +148,6 @@ function QuizPage() {
     );
   }
 
-  // Use specific question if provided, otherwise use quiz state question
-  const currentQuestion = questionId
-    ? specificQuestion
-    : quizState.currentQuestion;
-  const answerRevealed = quizState.answerRevealed;
   const correctnessAverage =
     quizState.questionsAnswered > 0
       ? Math.round(
@@ -145,6 +156,12 @@ function QuizPage() {
       : 0;
 
   const handleRevealAnswer = () => {
+    promptAudioRef.current?.pause();
+    const reply = replyAudioRef.current;
+    if (reply) {
+      reply.currentTime = 0;
+      void reply.play().catch(() => undefined);
+    }
     dispatch(revealAnswer());
   };
 
@@ -213,6 +230,11 @@ function QuizPage() {
               ? ` (questionId: ${currentQuestion.questionId})`
               : " (questionId: missing)"}
           </h2>
+          {isConversation && (
+            <p className="hint">
+              This line is what you hear. Say the reply, then reveal it to hear that line too.
+            </p>
+          )}
           <div className="question-text markdown-body">
             <ReactMarkdown
               remarkPlugins={[remarkGfm]}
@@ -224,9 +246,11 @@ function QuizPage() {
 
           {currentQuestion.questionAudio && (
             <audio
+              ref={promptAudioRef}
               key={currentQuestion.questionId}
               className="question-audio"
               controls
+              autoPlay={Boolean(currentQuestion.answerAudio)}
               preload="auto"
               src={currentQuestion.questionAudio}
             >
@@ -234,11 +258,42 @@ function QuizPage() {
             </audio>
           )}
 
-          {currentQuestion.questionAudio && currentQuestion.wordBreakdown && (
+          {(isConversation || isPhrase) && currentQuestion.wordBreakdown && (
             <WordBreakdown
               breakdown={currentQuestion.wordBreakdown}
-              answerText={isPronunciation ? currentQuestion.answerText : undefined}
+              usageNote={currentQuestion.usageNote}
+              meaning={
+                isPhrase
+                  ? phraseMeaning(currentQuestion.questionText)
+                  : currentQuestion.wordBreakdown.meaning ||
+                    currentQuestion.questionMeaning
+              }
             />
+          )}
+
+          {!isConversation &&
+          currentQuestion.questionAudio &&
+          currentQuestion.wordBreakdown ? (
+            <WordBreakdown
+              breakdown={currentQuestion.wordBreakdown}
+              answerText={currentQuestion.answerText}
+              usageNote={currentQuestion.usageNote}
+              prompt={isPronunciation}
+              heard={
+                <HeardSoundex
+                  key={currentQuestion.questionId}
+                  expected={currentQuestion.wordBreakdown.words}
+                />
+              }
+            />
+          ) : (
+            !isConversation &&
+            currentQuestion.wordBreakdown && (
+              <HeardSoundex
+                key={currentQuestion.questionId}
+                expected={currentQuestion.wordBreakdown.words}
+              />
+            )
           )}
 
           <div className="correctness-section">
@@ -251,7 +306,11 @@ function QuizPage() {
               rows={4}
               value={userAnswerInput}
               onChange={(event) => setUserAnswerInput(event.target.value)}
-              placeholder="Write your answer before revealing the official solution"
+              placeholder={
+                isConversation
+                  ? "Write the reply before you reveal it"
+                  : "Write your answer before revealing the official solution"
+              }
             />
           </div>
 
@@ -261,9 +320,9 @@ function QuizPage() {
             </button>
           )}
 
-          {answerRevealed && (
+          {(answerRevealed || currentQuestion.answerAudio) && (
             <>
-              {!isPronunciation && (
+              {answerRevealed && !isPronunciation && (
                 <div className="answer-section">
                   <h3>Answer</h3>
                   <div className="answer-text markdown-body">
@@ -274,51 +333,78 @@ function QuizPage() {
                       {currentQuestion.answerText}
                     </ReactMarkdown>
                   </div>
+                  {isConversation && currentQuestion.answerBreakdown && (
+                    <WordBreakdown
+                      breakdown={currentQuestion.answerBreakdown}
+                      meaning={
+                        currentQuestion.answerBreakdown.meaning ||
+                        currentQuestion.answerMeaning
+                      }
+                    />
+                  )}
                 </div>
               )}
 
-              <div className="correctness-section">
-                <label htmlFor="correctness-input" className="label">
-                  How close were you? ({correctnessInput}%)
-                </label>
-                <input
-                  id="correctness-input"
-                  type="range"
-                  min={-1}
-                  max={100}
-                  value={correctnessInput}
-                  onChange={(event) => {
-                    setCorrectnessInput(Number(event.target.value));
-                    setHasAdjustedSlider(true);
-                  }}
-                />
-                <div className="slider-values">
-                  <span>-1%</span>
-                  <span>100%</span>
-                </div>
-              </div>
+              {currentQuestion.answerAudio && (
+                <audio
+                  ref={replyAudioRef}
+                  key={`${currentQuestion.questionId}-reply`}
+                  className="question-audio"
+                  controls
+                  hidden={!answerRevealed}
+                  preload="auto"
+                  src={currentQuestion.answerAudio}
+                >
+                  Your browser cannot play this audio.
+                </audio>
+              )}
 
-              <div className="correctness-section">
-                <label htmlFor="answer-notes-input" className="label">
-                  Answer Notes
-                </label>
-                <textarea
-                  id="answer-notes-input"
-                  className="text-input"
-                  rows={4}
-                  value={answerNotes}
-                  onChange={(event) => setAnswerNotes(event.target.value)}
-                  placeholder="Add notes about your answer or the solution"
-                />
-              </div>
+              {answerRevealed && (
+                <>
+                  <div className="correctness-section">
+                    <label htmlFor="correctness-input" className="label">
+                      How close were you? ({correctnessInput}%)
+                    </label>
+                    <input
+                      id="correctness-input"
+                      type="range"
+                      min={-1}
+                      max={100}
+                      value={correctnessInput}
+                      onChange={(event) => {
+                        setCorrectnessInput(Number(event.target.value));
+                        setHasAdjustedSlider(true);
+                      }}
+                    />
+                    <div className="slider-values">
+                      <span>-1%</span>
+                      <span>100%</span>
+                    </div>
+                  </div>
 
-              <button
-                className="primary-button"
-                onClick={handleSubmitAnswer}
-                disabled={!hasAdjustedSlider}
-              >
-                Record &amp; Next
-              </button>
+                  <div className="correctness-section">
+                    <label htmlFor="answer-notes-input" className="label">
+                      Answer Notes
+                    </label>
+                    <textarea
+                      id="answer-notes-input"
+                      className="text-input"
+                      rows={4}
+                      value={answerNotes}
+                      onChange={(event) => setAnswerNotes(event.target.value)}
+                      placeholder="Add notes about your answer or the solution"
+                    />
+                  </div>
+
+                  <button
+                    className="primary-button"
+                    onClick={handleSubmitAnswer}
+                    disabled={!hasAdjustedSlider}
+                  >
+                    Record &amp; Next
+                  </button>
+                </>
+              )}
             </>
           )}
         </section>

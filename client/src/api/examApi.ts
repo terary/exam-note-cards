@@ -3,11 +3,19 @@ import type {
   DatabasePayload,
   Question,
   QuestionStats,
+  RecordedSoundbiteAnalysis,
 } from "../types";
 
 const BASE_PATH = "/questions-and-answers";
 
+function redirectToLoginIfUnauthorized(response: Response): void {
+  if (response.status === 401 && window.location.pathname !== "/login") {
+    window.location.assign("/login");
+  }
+}
+
 async function handleResponse<T>(response: Response): Promise<T> {
+  redirectToLoginIfUnauthorized(response);
   if (!response.ok) {
     const message = await response.text();
     throw new Error(message || response.statusText);
@@ -111,11 +119,12 @@ export async function saveReadProgress(
   writeUpId: string,
   scrollPercent: number
 ): Promise<void> {
-  await fetch(`/read-progress/${writeUpId}`, {
+  const response = await fetch(`/read-progress/${writeUpId}`, {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ scrollPercent }),
   });
+  redirectToLoginIfUnauthorized(response);
 }
 
 export async function fetchExternalIp(): Promise<{ ip: string }> {
@@ -261,6 +270,7 @@ export async function fetchQuestionAnswerHistory(
 }
 
 async function handleThaiResponse<T>(response: Response): Promise<T> {
+  redirectToLoginIfUnauthorized(response);
   if (!response.ok) {
     const message = await response.text();
     let readable = message || response.statusText;
@@ -311,6 +321,79 @@ export async function createThaiSoundbite(input: {
   body.set("audio", input.audio);
   const response = await fetch("/thai/soundbites", {
     method: "POST",
+    body,
+  });
+  return handleThaiResponse<Question>(response);
+}
+
+function recordingFile(audio: Blob): File {
+  return new File([audio], "take.webm", {
+    type: audio.type || "audio/webm",
+  });
+}
+
+export async function analyzeRecordedSoundbite(
+  audio: Blob
+): Promise<RecordedSoundbiteAnalysis> {
+  const body = new FormData();
+  body.set("audio", recordingFile(audio));
+  const response = await fetch("/thai/recorded-soundbites/analyze", {
+    method: "POST",
+    body,
+  });
+  return handleThaiResponse<RecordedSoundbiteAnalysis>(response);
+}
+
+export async function saveRecordedSoundbite(
+  audio: Blob,
+  notes?: string
+): Promise<Question> {
+  const body = new FormData();
+  body.set("audio", recordingFile(audio));
+  const trimmed = notes?.trim();
+  if (trimmed) {
+    body.set("notes", trimmed);
+  }
+  const response = await fetch("/thai/recorded-soundbites", {
+    method: "POST",
+    body,
+  });
+  return handleThaiResponse<Question>(response);
+}
+
+export async function fetchThaiConversations(): Promise<Question[]> {
+  const response = await fetch("/thai/conversations");
+  return handleThaiResponse<Question[]>(response);
+}
+
+export async function createThaiConversation(input: {
+  prompt: string;
+  reply: string;
+  promptAudio: File;
+  replyAudio: File;
+}): Promise<Question> {
+  const body = new FormData();
+  body.set("prompt", input.prompt);
+  body.set("reply", input.reply);
+  body.set("promptAudio", input.promptAudio);
+  body.set("replyAudio", input.replyAudio);
+  const response = await fetch("/thai/conversations", {
+    method: "POST",
+    body,
+  });
+  return handleThaiResponse<Question>(response);
+}
+
+export async function replaceThaiConversationAudio(
+  questionId: string,
+  side: "prompt" | "reply",
+  audio: File
+): Promise<Question> {
+  const body = new FormData();
+  body.set("side", side);
+  body.set("audio", audio);
+  const response = await fetch(`/thai/conversations/${questionId}/audio`, {
+    method: "PUT",
     body,
   });
   return handleThaiResponse<Question>(response);

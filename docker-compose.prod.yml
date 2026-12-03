@@ -1,0 +1,62 @@
+# Production stack for gabby. The app image is pulled from ghcr.io.
+# MongoDB is only reachable by the app on the compose network.
+services:
+  mongodb:
+    image: mongo:7
+    container_name: exam-note-cards-mongodb
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_DATABASE: exam_note_cards
+    volumes:
+      - mongodb_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.runCommand({ ping: 1 })"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  soundex:
+    image: ghcr.io/terary/exam-note-cards-soundex:latest
+    platform: linux/amd64
+    restart: unless-stopped
+    volumes:
+      - ./soundex-api-key:/app/server/api-key:ro
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/POC/docs').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 20s
+
+  app:
+    image: ghcr.io/terary/exam-note-cards:latest
+    platform: linux/amd64
+    restart: unless-stopped
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      soundex:
+        condition: service_healthy
+    environment:
+      SOUNDEX_URL: http://soundex:3000/POC/heard-soundex
+      PARSER_URL: http://soundex:3000/POC/thai-parser/phrase
+      GOOGLE_TRANSLATE_KEY_FILE: /app/translate-api-key
+    env_file:
+      - .env
+    ports:
+      - "3005:3005"
+    volumes:
+      - ./.env:/app/.env:ro
+      - ./translate-api-key:/app/translate-api-key:ro
+      - ./media:/app/media
+      - ./writeup-and-notes:/app/writeup-and-notes
+
+volumes:
+  mongodb_data:

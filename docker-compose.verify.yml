@@ -1,0 +1,16 @@
+# Smoke-test image for GitHub Container Registry.
+# After `docker login ghcr.io`:
+#   docker compose -f docker-compose.verify.yml build
+#   docker compose -f docker-compose.verify.yml push
+# Run:
+#   docker compose -f docker-compose.verify.yml up
+services:
+  hello:
+    image: ghcr.io/terary/exam-note-cards-verify:hello
+    platform: linux/amd64
+    build:
+      context: ./docker/verify
+      platforms:
+        - linux/amd64
+      provenance: false
+      sbom: false

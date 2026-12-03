@@ -6,10 +6,22 @@ export interface DatabaseInfo {
   badCount: number;
 }
 
+export interface ThaiSoundexCodes {
+  udom83?: string | null;
+  lk82?: string | null;
+  metasound?: string | null;
+}
+
+export interface ThaiSoundexSyllable {
+  text: string;
+  soundex?: ThaiSoundexCodes;
+}
+
 export interface ThaiWordBreakdown {
   word: string;
   error?: string;
   syllables?: { ssg?: string[]; tltk?: string[] };
+  soundexSyllables?: ThaiSoundexSyllable[];
   ipa?: string | null;
   ipaSyllables?: string[] | null;
   ipaSkipped?: string;
@@ -23,11 +35,7 @@ export interface ThaiWordBreakdown {
   romanizeSkipped?: string;
   romanizeW2pSkipped?: string;
   soundexSource?: string;
-  soundex?: {
-    udom83?: string | null;
-    lk82?: string | null;
-    metasound?: string | null;
-  };
+  soundex?: ThaiSoundexCodes;
 }
 
 export interface ThaiPracticeNote {
@@ -40,7 +48,25 @@ export interface ThaiPhraseBreakdown {
   text: string;
   segmenter: string;
   words: ThaiWordBreakdown[];
+  meaning?: string;
   practice?: ThaiPracticeNote;
+}
+
+export interface RecordedHeardSyllable {
+  text?: string;
+  romanization?: string;
+  soundex?: ThaiSoundexCodes;
+}
+
+export interface RecordedHeardWord {
+  word: string;
+  syllables?: RecordedHeardSyllable[];
+}
+
+export interface RecordedSoundbiteAnalysis {
+  transcript: string;
+  words: RecordedHeardWord[];
+  breakdown: ThaiPhraseBreakdown;
 }
 
 export interface Question {
@@ -48,7 +74,12 @@ export interface Question {
   questionText: string;
   answerText: string;
   questionAudio?: string;
+  answerAudio?: string;
+  questionMeaning?: string;
+  answerMeaning?: string;
   wordBreakdown?: ThaiPhraseBreakdown;
+  answerBreakdown?: ThaiPhraseBreakdown;
+  usageNote?: string;
   groupId?: string;
   tags?: string[];
   domains: string[];

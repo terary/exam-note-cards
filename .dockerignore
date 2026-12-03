@@ -1,0 +1,15 @@
+node_modules
+client/node_modules
+dist
+client/dist
+.git
+.env
+.env.*
+tmp
+media
+coverage
+sessions
+docs-living
+writeup-and-notes
+databases
+aws-skill-builder

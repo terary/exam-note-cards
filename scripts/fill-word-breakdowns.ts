@@ -4,7 +4,13 @@ import { getModelToken } from "@nestjs/mongoose";
 import { Model } from "mongoose";
 import { AppModule } from "../src/app.module";
 import { ThaiPhraseBreakdown } from "../src/interfaces";
-import { THAI_SOUNDBITES_ID } from "../src/thai-cards.service";
+import {
+  THAI_CONVERSATIONS_ID,
+  THAI_PHRASES_ID,
+  THAI_PRONUNCIATION_ID,
+  THAI_RECORDED_SOUNDBITES_ID,
+  THAI_SOUNDBITES_ID,
+} from "../src/thai-cards.service";
 import { Database, DatabaseDocument } from "../src/schemas/database.schema";
 
 const PARSER_URL = "http://localhost:3000/POC/thai-parser/phrase";
@@ -43,38 +49,90 @@ async function main(): Promise<void> {
     const databases = app.get<Model<DatabaseDocument>>(
       getModelToken(Database.name)
     );
-    const deck = await databases.findOne({ databaseId: THAI_SOUNDBITES_ID }).exec();
-    if (!deck) {
-      logger.error(`Database ${THAI_SOUNDBITES_ID} was not found`);
-      process.exitCode = 1;
-      return;
-    }
-
+    const decks = [
+      { id: THAI_SOUNDBITES_ID, kind: "answer" as const },
+      { id: THAI_RECORDED_SOUNDBITES_ID, kind: "answer" as const },
+      { id: THAI_PRONUNCIATION_ID, kind: "answer" as const },
+      { id: THAI_PHRASES_ID, kind: "phrase" as const },
+      { id: THAI_CONVERSATIONS_ID, kind: "conversation" as const },
+    ];
+    const requested = process.argv.slice(2).filter((arg) => arg.startsWith("database-"));
+    const selected = requested.length
+      ? decks.filter((deck) => requested.includes(deck.id))
+      : decks;
     let updated = 0;
     let skipped = 0;
     const failures: string[] = [];
-    for (const question of deck.questionsWithAnswers ?? []) {
-      if (!question.questionAudio) {
-        skipped += 1;
+    for (const deckInfo of selected) {
+      const databaseId = deckInfo.id;
+      const deck = await databases.findOne({ databaseId }).exec();
+      if (!deck) {
+        failures.push(`${databaseId} was not found`);
         continue;
       }
-      const text = thaiLine(question.answerText || "");
-      if (!text) {
-        failures.push(`${question.questionId}: no Thai line`);
-        continue;
-      }
-      try {
-        const wordBreakdown = await parsePhrase(text);
-        await databases.updateOne(
-          { databaseId: THAI_SOUNDBITES_ID },
-          { $set: { "questionsWithAnswers.$[q].wordBreakdown": wordBreakdown } },
-          { arrayFilters: [{ "q.questionId": question.questionId }] }
-        );
-        updated += 1;
-        logger.log(`${question.questionId}: ${wordBreakdown.words.length} word(s)`);
-      } catch (err) {
-        const message = err instanceof Error ? err.message : String(err);
-        failures.push(`${question.questionId}: ${message}`);
+      for (const question of deck.questionsWithAnswers ?? []) {
+        if (deckInfo.kind === "answer" && !question.questionAudio) {
+          skipped += 1;
+          continue;
+        }
+        try {
+          if (deckInfo.kind === "conversation") {
+            const prompt = thaiLine(question.questionText || "");
+            const reply = thaiLine(question.answerText || "");
+            if (!prompt || !reply) {
+              failures.push(`${question.questionId}: conversation needs two Thai lines`);
+              continue;
+            }
+            const wordBreakdown = await parsePhrase(prompt);
+            const answerBreakdown = await parsePhrase(reply);
+            wordBreakdown.meaning =
+              question.questionMeaning || question.wordBreakdown?.meaning;
+            answerBreakdown.meaning =
+              question.answerMeaning || question.answerBreakdown?.meaning;
+            await databases.updateOne(
+              { databaseId },
+              {
+                $set: {
+                  "questionsWithAnswers.$[q].wordBreakdown": wordBreakdown,
+                  "questionsWithAnswers.$[q].answerBreakdown": answerBreakdown,
+                },
+              },
+              { arrayFilters: [{ "q.questionId": question.questionId }] }
+            );
+            updated += 1;
+            logger.log(
+              `${databaseId} ${question.questionId}: prompt ${wordBreakdown.words.length} word(s), reply ${answerBreakdown.words.length} word(s)`
+            );
+            continue;
+          }
+
+          const text = thaiLine(question.answerText || "");
+          if (!text) {
+            failures.push(`${question.questionId}: no Thai line`);
+            continue;
+          }
+          const wordBreakdown = await parsePhrase(text);
+          const practice = question.wordBreakdown?.practice;
+          if (practice) {
+            wordBreakdown.practice = practice;
+          }
+          await databases.updateOne(
+            { databaseId },
+            { $set: { "questionsWithAnswers.$[q].wordBreakdown": wordBreakdown } },
+            { arrayFilters: [{ "q.questionId": question.questionId }] }
+          );
+          const syllables = wordBreakdown.words.reduce(
+            (count, word) => count + (word.soundexSyllables?.length ?? 0),
+            0
+          );
+          updated += 1;
+          logger.log(
+            `${databaseId} ${question.questionId}: ${wordBreakdown.words.length} word(s), ${syllables} syllable(s)`
+          );
+        } catch (err) {
+          const message = err instanceof Error ? err.message : String(err);
+          failures.push(`${question.questionId}: ${message}`);
+        }
       }
     }
 

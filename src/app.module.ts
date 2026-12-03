@@ -1,8 +1,38 @@
-import { Module } from "@nestjs/common";
+import { Logger, Module } from "@nestjs/common";
 import { ConfigModule, ConfigService } from "@nestjs/config";
 import { MongooseModule } from "@nestjs/mongoose";
 import { ServeStaticModule } from "@nestjs/serve-static";
+import { lookup } from "dns/promises";
 import { join } from "path";
+
+const LOCAL_MONGO_URI = "mongodb://localhost:37017/exam_note_cards";
+const mongoUriLogger = new Logger("MongoUri");
+
+/** `mongodb` is the Compose service name and only resolves inside that network. */
+async function resolveMongoUri(uri: string | undefined): Promise<string> {
+  const configured = uri?.trim() || LOCAL_MONGO_URI;
+  let parsed: URL;
+  try {
+    parsed = new URL(configured);
+  } catch {
+    return configured;
+  }
+  if (parsed.hostname !== "mongodb") {
+    return configured;
+  }
+  try {
+    await lookup(parsed.hostname);
+    return configured;
+  } catch {
+    parsed.hostname = "127.0.0.1";
+    parsed.port = "37017";
+    const localUri = parsed.toString();
+    mongoUriLogger.warn(
+      `Host "mongodb" is not reachable from this machine; using ${localUri}`,
+    );
+    return localUri;
+  }
+}
 
 const envPath = join(process.cwd(), ".env");
 import { QuestionsAndAnswersController } from "./questions-and-answers.controller";
@@ -16,6 +46,7 @@ import { QuestionManagerController } from "./question-manager.controller";
 import { ReadProgressController } from "./read-progress.controller";
 import { ThaiCardsController } from "./thai-cards.controller";
 import { ThaiCardsService } from "./thai-cards.service";
+import { AuthModule } from "./auth/auth.module";
 import {
   Database,
   DatabaseSchema,
@@ -35,12 +66,11 @@ import {
       isGlobal: true,
       envFilePath: envPath,
     }),
+    AuthModule,
     MongooseModule.forRootAsync({
       imports: [ConfigModule],
       useFactory: async (configService: ConfigService) => ({
-        uri:
-          configService.get<string>("MONGODB_URI") ||
-          "mongodb://localhost:37017/exam_note_cards",
+        uri: await resolveMongoUri(configService.get<string>("MONGODB_URI")),
       }),
       inject: [ConfigService],
     }),

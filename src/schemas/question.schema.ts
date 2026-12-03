@@ -18,8 +18,23 @@ export class Question {
   @Prop({ required: false })
   questionAudio?: string;
 
+  @Prop({ required: false })
+  answerAudio?: string;
+
+  @Prop({ required: false })
+  questionMeaning?: string;
+
+  @Prop({ required: false })
+  answerMeaning?: string;
+
   @Prop({ type: MongooseSchema.Types.Mixed, required: false })
   wordBreakdown?: ThaiPhraseBreakdown;
+
+  @Prop({ type: MongooseSchema.Types.Mixed, required: false })
+  answerBreakdown?: ThaiPhraseBreakdown;
+
+  @Prop({ required: false })
+  usageNote?: string;
 
   @Prop({ required: false })
   groupId?: string;

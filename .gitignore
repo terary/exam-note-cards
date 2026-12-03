@@ -50,3 +50,9 @@ temp/
 # Answer sessions
 sessions/
 
+# Generated media (audio etc.) - keep only the .gitkeep placeholders
+media/**
+!media/
+!media/thai/
+!media/**/.gitkeep
+
