@@ -5,6 +5,7 @@ import QuizStats from "../components/QuizStats";
 import WordBreakdown from "../components/WordBreakdown";
 import { useAppDispatch, useAppSelector } from "../hooks";
 import {
+  hideAnswer,
   revealAnswer,
   resetQuiz,
   startQuiz,
@@ -70,9 +71,10 @@ function QuizPage() {
         // Ensure we have database info and session for stats/recording
         // Initialize quiz state if not already initialized for this database
         if (
-          !quizState.databaseId ||
-          quizState.databaseId !== dbId ||
-          quizState.status === "idle"
+          quizState.status !== "loading" &&
+          (!quizState.databaseId ||
+            quizState.databaseId !== dbId ||
+            quizState.status === "idle")
         ) {
           dispatch(startQuiz({ databaseId: dbId }));
         }
@@ -122,7 +124,16 @@ function QuizPage() {
     setAnswerNotes("");
     setCorrectnessInput(0);
     setHasAdjustedSlider(false);
-  }, [quizState.currentQuestion?.questionId]);
+    if (questionId) {
+      // A card picked from the list always starts with its answer hidden.
+      dispatch(hideAnswer());
+    }
+  }, [
+    dispatch,
+    quizState.currentQuestion?.questionId,
+    questionId,
+    quizState.submissionCount,
+  ]);
 
   useEffect(() => {
     if (quizState.status === "error") {
@@ -171,6 +182,7 @@ function QuizPage() {
         correctnessPercentage: correctnessInput,
         userAnswerText: userAnswerInput,
         answerNotes: answerNotes,
+        question: questionId ? (specificQuestion ?? undefined) : undefined,
       })
     );
   };
@@ -178,6 +190,10 @@ function QuizPage() {
   const handleBackToDatabases = () => {
     dispatch(resetQuiz());
     navigate("/");
+  };
+
+  const handleBackToList = () => {
+    navigate(`/list/${databaseId}`);
   };
 
   const isLoading = questionId
@@ -188,9 +204,15 @@ function QuizPage() {
     <div className="page-container">
       <header className="page-header">
         <h1>Quiz Session</h1>
-        <button className="link-button" onClick={handleBackToDatabases}>
-          &larr; Back to databases
-        </button>
+        {questionId ? (
+          <button className="link-button" onClick={handleBackToList}>
+            &larr; Back to list
+          </button>
+        ) : (
+          <button className="link-button" onClick={handleBackToDatabases}>
+            &larr; Back to databases
+          </button>
+        )}
       </header>
 
       {quizState.error && quizState.status === "ready" && (

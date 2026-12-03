@@ -40,6 +40,8 @@ interface QuizState {
   questionsAsked: number;
   questionsAnswered: number;
   correctnessSum: number;
+  /** Bumps on every recorded answer so the page can reset its inputs. */
+  submissionCount: number;
 }
 
 export type { QuizState };
@@ -66,6 +68,7 @@ const createInitialState = (): QuizState => ({
   questionsAsked: 0,
   questionsAnswered: 0,
   correctnessSum: 0,
+  submissionCount: 0,
 });
 
 const initialState: QuizState = createInitialState();
@@ -222,20 +225,28 @@ export const submitAnswer = createAsyncThunk<
     questionId: string;
     correctnessPercentage: number;
     userAnswerText: string;
+    pickedFromList: boolean;
   },
-  { correctnessPercentage: number; userAnswerText: string; answerNotes: string },
+  {
+    correctnessPercentage: number;
+    userAnswerText: string;
+    answerNotes: string;
+    /** The card on screen when it isn't the quiz's own current card (list mode). */
+    question?: Question;
+  },
   { state: RootState; rejectValue: string }
 >(
   "quiz/submitAnswer",
   async (
-    { correctnessPercentage, userAnswerText, answerNotes },
+    { correctnessPercentage, userAnswerText, answerNotes, question },
     { getState, rejectWithValue }
   ) => {
     const state = getState().quiz;
+    const target = question ?? state.currentQuestion;
     if (
       state.status !== "ready" ||
       !state.sessionId ||
-      !state.currentQuestion ||
+      !target ||
       !state.databaseId
     ) {
       return rejectWithValue("Quiz session is not ready");
@@ -243,7 +254,7 @@ export const submitAnswer = createAsyncThunk<
 
     const percentage = Math.min(Math.max(correctnessPercentage, -1), 100);
 
-    if (!state.currentQuestion.questionId) {
+    if (!target.questionId) {
       return rejectWithValue("Question ID is required");
     }
 
@@ -251,9 +262,9 @@ export const submitAnswer = createAsyncThunk<
       await recordAnswer({
         sessionId: state.sessionId,
         databaseId: state.databaseId,
-        questionId: state.currentQuestion.questionId,
-        questionText: state.currentQuestion.questionText,
-        actualAnswerText: state.currentQuestion.answerText,
+        questionId: target.questionId,
+        questionText: target.questionText,
+        actualAnswerText: target.answerText,
         userAnswerText,
         userCorrectnessPercentage: percentage,
         answerNotes,
@@ -265,9 +276,10 @@ export const submitAnswer = createAsyncThunk<
     }
 
     return {
-      questionId: state.currentQuestion.questionId,
+      questionId: target.questionId,
       correctnessPercentage: percentage,
       userAnswerText,
+      pickedFromList: Boolean(question),
     };
   }
 );
@@ -279,6 +291,9 @@ const quizSlice = createSlice({
     revealAnswer(state) {
       if (state.status !== "ready") return;
       state.answerRevealed = true;
+    },
+    hideAnswer(state) {
+      state.answerRevealed = false;
     },
     resetQuiz() {
       return createInitialState();
@@ -327,7 +342,7 @@ const quizSlice = createSlice({
         if (state.status !== "ready" || !state.currentQuestion) {
           return;
         }
-        const { questionId, correctnessPercentage, userAnswerText } =
+        const { questionId, correctnessPercentage, userAnswerText, pickedFromList } =
           action.payload;
         const isNewQuestion = state.correctnessByQuestion[questionId] === undefined;
         console.log(
@@ -348,6 +363,12 @@ const quizSlice = createSlice({
         }
         state.correctnessByQuestion[questionId] = correctnessPercentage;
         state.userAnswerByQuestion[questionId] = userAnswerText;
+        if (pickedFromList) {
+          // The learner chose this card from the list; the quiz queue stays put.
+          state.answerRevealed = false;
+          state.submissionCount += 1;
+          return;
+        }
         getNextQuestion(state);
       })
       .addCase(submitAnswer.rejected, (state, action) => {
@@ -359,5 +380,5 @@ const quizSlice = createSlice({
   },
 });
 
-export const { revealAnswer, resetQuiz } = quizSlice.actions;
+export const { revealAnswer, hideAnswer, resetQuiz } = quizSlice.actions;
 export default quizSlice.reducer;

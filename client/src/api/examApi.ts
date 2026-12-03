@@ -1,5 +1,6 @@
 import type {
   DatabaseInfo,
+  DeckList,
   DatabasePayload,
   Question,
   QuestionStats,
@@ -147,6 +148,13 @@ export async function fetchQuestionsInDatabase(
     `${QUESTION_MANAGER_BASE}/databases/${databaseId}/questions`
   );
   return handleResponse<Question[]>(response);
+}
+
+export async function fetchDeckList(databaseId: string): Promise<DeckList> {
+  const response = await fetch(
+    `${QUESTION_MANAGER_BASE}/databases/${databaseId}/list`
+  );
+  return handleResponse<DeckList>(response);
 }
 
 export async function fetchQuestion(questionId: string): Promise<Question> {

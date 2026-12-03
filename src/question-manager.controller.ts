@@ -14,6 +14,7 @@ import { QuestionStatsService } from "./question-stats.service";
 import { QuestionsService } from "./questions.service";
 import { AnswerSessionsService } from "./answer-sessions.service";
 import { Question, DatabaseInfo } from "./interfaces";
+import { DeckList } from "./deck-list";
 
 interface CreateQuestionDto {
   questionText: string;
@@ -47,6 +48,16 @@ export class QuestionManagerController {
   async getAllDatabases(): Promise<DatabaseInfo[]> {
     this.logger.log("GET /question-manager/databases - Listing all databases");
     return this.questionsService.getAllDatabases();
+  }
+
+  @Get("databases/:databaseId/list")
+  async getDeckList(
+    @Param("databaseId") databaseId: string
+  ): Promise<DeckList> {
+    this.logger.log(
+      `GET /question-manager/databases/${databaseId}/list - Building practice list`
+    );
+    return this.questionManagerService.getDeckList(databaseId);
   }
 
   @Get("databases/:databaseId/questions")

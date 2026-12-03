@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Routes, Route, Navigate, Outlet } from "react-router-dom";
 import DatabaseListPage from "./pages/DatabaseListPage";
+import DeckListPage from "./pages/DeckListPage";
 import QuizPage from "./pages/QuizPage";
 import WriteUpPage from "./pages/WriteUpPage";
 import QuestionManagerPage from "./pages/QuestionManagerPage";
@@ -46,6 +47,7 @@ function App() {
       <Route path="/login" element={<LoginPage />} />
       <Route element={<RequireAuth />}>
         <Route path="/" element={<DatabaseListPage />} />
+        <Route path="/list/:databaseId" element={<DeckListPage />} />
         <Route path="/quiz/:databaseId/:questionId?" element={<QuizPage />} />
         <Route path="/write-up-notes/:writeUpId" element={<WriteUpPage />} />
         <Route path="/thai" element={<ThaiAddPage />} />

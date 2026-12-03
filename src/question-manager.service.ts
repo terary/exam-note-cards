@@ -5,6 +5,7 @@ import { v4 as uuid } from "uuid";
 import { Database, DatabaseDocument } from "./schemas/database.schema";
 import { Question } from "./interfaces";
 import { QuestionsService } from "./questions.service";
+import { DeckList, summarizeDeckList, toDeckListItem } from "./deck-list";
 import {
   AnswerSession,
   AnswerSessionDocument,
@@ -24,6 +25,19 @@ export class QuestionManagerService {
   async listQuestionsInDatabase(databaseId: string): Promise<Question[]> {
     const database = await this.questionsService.getDatabaseById(databaseId);
     return database.questionsWithAnswers;
+  }
+
+  async getDeckList(databaseId: string): Promise<DeckList> {
+    const database = await this.questionsService.getDatabaseById(databaseId);
+    const items = database.questionsWithAnswers.map((question) =>
+      toDeckListItem(databaseId, question)
+    );
+    return {
+      databaseId,
+      databaseName: database.databaseName,
+      summary: summarizeDeckList(items),
+      items,
+    };
   }
 
   async getQuestion(questionId: string): Promise<Question> {

@@ -106,3 +106,31 @@ export interface QuizMetrics {
   averageCorrectPercentage: number;
 }
 
+
+export interface DeckListItem {
+  questionId: string;
+  thai: string;
+  english: string;
+  note?: string;
+  hasAudio: boolean;
+  timesAsked: number;
+  averageScore: number | null;
+  lastScore: number | null;
+  bad: boolean;
+}
+
+export interface DeckListSummary {
+  total: number;
+  practiced: number;
+  neverPracticed: number;
+  bad: number;
+  totalAttempts: number;
+  averageScore: number | null;
+}
+
+export interface DeckList {
+  databaseId: string;
+  databaseName: string;
+  summary: DeckListSummary;
+  items: DeckListItem[];
+}

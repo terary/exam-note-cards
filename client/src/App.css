@@ -714,3 +714,78 @@ input[type="range"] {
     font-size: 0.8125rem;
   }
 }
+
+/* Deck practice list */
+.list-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 1.5rem 0 1rem;
+}
+
+.list-controls input[type="search"] {
+  flex: 1 1 16rem;
+}
+
+.deck-list-row {
+  cursor: pointer;
+}
+
+.deck-list-table .thai-cell {
+  font-size: 1.35rem;
+  line-height: 1.4;
+}
+
+.list-note {
+  margin-top: 0.25rem;
+  font-size: 0.85rem;
+  color: #52606d;
+}
+
+.bad-tag {
+  margin-left: 0.5rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background-color: #fee2e2;
+  color: #b91c1c;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.score-none {
+  color: #9aa5b1;
+}
+
+.score-mid {
+  color: #b45309;
+  font-weight: 600;
+}
+
+.score-good {
+  color: #15803d;
+  font-weight: 600;
+}
+
+.score-bad {
+  color: #b91c1c;
+  font-weight: 600;
+}
+
+.secondary-button {
+  background-color: #e2e8f0;
+  color: #1e3a8a;
+}
+
+.secondary-button:hover {
+  background-color: #cbd5e1;
+  color: #1e3a8a;
+}
+
+.list-controls .text-input {
+  width: auto;
+  min-height: 0;
+}
+
+.list-controls input[type="search"] {
+  width: auto;
+}

@@ -226,6 +226,15 @@ function DatabaseListPage() {
                       >
                         {isLoading ? "Starting..." : "Start Quiz"}
                       </button>
+                      {database.databaseId.startsWith("database-thai-") && (
+                        <button
+                          onClick={() => navigate(`/list/${database.databaseId}`)}
+                          className="table-button secondary-button"
+                          style={{ marginLeft: "0.5rem" }}
+                        >
+                          List
+                        </button>
+                      )}
                     </td>
                   </tr>
                 );
