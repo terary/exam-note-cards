@@ -1,11 +1,24 @@
-import { Injectable, Logger, NotFoundException } from "@nestjs/common";
+import {
+  BadRequestException,
+  Injectable,
+  Logger,
+  NotFoundException,
+} from "@nestjs/common";
 import { InjectModel } from "@nestjs/mongoose";
 import { Model } from "mongoose";
 import { v4 as uuid } from "uuid";
 import { Database, DatabaseDocument } from "./schemas/database.schema";
 import { Question } from "./interfaces";
 import { QuestionsService } from "./questions.service";
-import { DeckList, summarizeDeckList, toDeckListItem } from "./deck-list";
+import { AudioUpload, ThaiCardsService } from "./thai-cards.service";
+import {
+  applyDeckListEdit,
+  DeckList,
+  DeckListEdit,
+  DeckListItem,
+  summarizeDeckList,
+  toDeckListItem,
+} from "./deck-list";
 import {
   AnswerSession,
   AnswerSessionDocument,
@@ -19,7 +32,8 @@ export class QuestionManagerService {
     @InjectModel(Database.name) private databaseModel: Model<DatabaseDocument>,
     @InjectModel(AnswerSession.name)
     private answerSessionModel: Model<AnswerSessionDocument>,
-    private readonly questionsService: QuestionsService
+    private readonly questionsService: QuestionsService,
+    private readonly thaiCardsService: ThaiCardsService
   ) {}
 
   async listQuestionsInDatabase(databaseId: string): Promise<Question[]> {
@@ -42,6 +56,50 @@ export class QuestionManagerService {
 
   async getQuestion(questionId: string): Promise<Question> {
     return this.questionsService.getQuestionById(questionId);
+  }
+
+  async updateDeckListItem(
+    databaseId: string,
+    questionId: string,
+    edit: DeckListEdit
+  ): Promise<DeckListItem> {
+    const database = await this.databaseModel.findOne({ databaseId }).exec();
+    if (!database?.questionsWithAnswers) {
+      throw new NotFoundException(`Database with ID '${databaseId}' not found`);
+    }
+    const question = database.questionsWithAnswers.find(
+      (item) => item.questionId === questionId
+    );
+    if (!question) {
+      throw new NotFoundException(`Question with ID '${questionId}' not found`);
+    }
+    try {
+      applyDeckListEdit(databaseId, question as Question, edit);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Invalid card";
+      throw new BadRequestException(message);
+    }
+    database.markModified("questionsWithAnswers");
+    await database.save();
+    this.logger.log(
+      `Updated list card '${questionId}' in database '${databaseId}'`
+    );
+    return toDeckListItem(databaseId, question as Question);
+  }
+
+  async replaceDeckListAudio(
+    databaseId: string,
+    questionId: string,
+    file: AudioUpload | undefined,
+    side = "prompt"
+  ): Promise<DeckListItem> {
+    const question = await this.thaiCardsService.replaceDeckAudio(
+      databaseId,
+      questionId,
+      file,
+      side
+    );
+    return toDeckListItem(databaseId, question);
   }
 
   async createQuestion(

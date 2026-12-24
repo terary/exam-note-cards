@@ -8,13 +8,21 @@ import {
   Post,
   Put,
   Query,
+  UploadedFile,
+  UseInterceptors,
 } from "@nestjs/common";
+import { FileInterceptor } from "@nestjs/platform-express";
 import { QuestionManagerService } from "./question-manager.service";
 import { QuestionStatsService } from "./question-stats.service";
 import { QuestionsService } from "./questions.service";
 import { AnswerSessionsService } from "./answer-sessions.service";
 import { Question, DatabaseInfo } from "./interfaces";
-import { DeckList } from "./deck-list";
+import { DeckList, DeckListEdit, DeckListItem } from "./deck-list";
+import { AudioUpload } from "./thai-cards.service";
+
+const audioUpload = FileInterceptor("audio", {
+  limits: { fileSize: 25 * 1024 * 1024 },
+});
 
 interface CreateQuestionDto {
   questionText: string;
@@ -58,6 +66,41 @@ export class QuestionManagerController {
       `GET /question-manager/databases/${databaseId}/list - Building practice list`
     );
     return this.questionManagerService.getDeckList(databaseId);
+  }
+
+  @Put("databases/:databaseId/list/:questionId")
+  async updateDeckListItem(
+    @Param("databaseId") databaseId: string,
+    @Param("questionId") questionId: string,
+    @Body() body: DeckListEdit
+  ): Promise<DeckListItem> {
+    this.logger.log(
+      `PUT /question-manager/databases/${databaseId}/list/${questionId} - Updating list card`
+    );
+    return this.questionManagerService.updateDeckListItem(
+      databaseId,
+      questionId,
+      body
+    );
+  }
+
+  @Put("databases/:databaseId/list/:questionId/audio")
+  @UseInterceptors(audioUpload)
+  async replaceDeckListAudio(
+    @Param("databaseId") databaseId: string,
+    @Param("questionId") questionId: string,
+    @UploadedFile() file: AudioUpload,
+    @Body() body: { side?: string }
+  ): Promise<DeckListItem> {
+    this.logger.log(
+      `PUT /question-manager/databases/${databaseId}/list/${questionId}/audio - Replacing card audio`
+    );
+    return this.questionManagerService.replaceDeckListAudio(
+      databaseId,
+      questionId,
+      file,
+      body?.side ?? "prompt"
+    );
   }
 
   @Get("databases/:databaseId/questions")

@@ -219,22 +219,21 @@ function DatabaseListPage() {
                     <td>{database.unansweredCount ?? 0}</td>
                     <td>{database.badCount ?? 0}</td>
                     <td>
-                      <button
-                        onClick={() => handleStartQuiz(database.databaseId)}
-                        disabled={isLoading}
-                        className="table-button"
-                      >
-                        {isLoading ? "Starting..." : "Start Quiz"}
-                      </button>
-                      {database.databaseId.startsWith("database-thai-") && (
+                      <div className="quiz-actions">
+                        <button
+                          onClick={() => handleStartQuiz(database.databaseId)}
+                          disabled={isLoading}
+                          className="table-button"
+                        >
+                          {isLoading ? "Starting..." : "Start Quiz"}
+                        </button>
                         <button
                           onClick={() => navigate(`/list/${database.databaseId}`)}
                           className="table-button secondary-button"
-                          style={{ marginLeft: "0.5rem" }}
                         >
                           List
                         </button>
-                      )}
+                      </div>
                     </td>
                   </tr>
                 );

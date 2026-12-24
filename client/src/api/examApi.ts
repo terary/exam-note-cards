@@ -1,6 +1,7 @@
 import type {
   DatabaseInfo,
   DeckList,
+  DeckListItem,
   DatabasePayload,
   Question,
   QuestionStats,
@@ -15,11 +16,28 @@ function redirectToLoginIfUnauthorized(response: Response): void {
   }
 }
 
+function readErrorMessage(body: string): string {
+  try {
+    const parsed = JSON.parse(body) as { message?: unknown };
+    if (typeof parsed.message === "string" && parsed.message.trim()) {
+      return parsed.message;
+    }
+    if (Array.isArray(parsed.message)) {
+      return parsed.message
+        .filter((item): item is string => typeof item === "string")
+        .join(" ");
+    }
+  } catch {
+    // Keep the raw body when the server did not return JSON.
+  }
+  return body;
+}
+
 async function handleResponse<T>(response: Response): Promise<T> {
   redirectToLoginIfUnauthorized(response);
   if (!response.ok) {
     const message = await response.text();
-    throw new Error(message || response.statusText);
+    throw new Error(readErrorMessage(message) || response.statusText);
   }
   return response.json() as Promise<T>;
 }
@@ -155,6 +173,44 @@ export async function fetchDeckList(databaseId: string): Promise<DeckList> {
     `${QUESTION_MANAGER_BASE}/databases/${databaseId}/list`
   );
   return handleResponse<DeckList>(response);
+}
+
+export async function updateDeckListItem(
+  databaseId: string,
+  questionId: string,
+  edit: { thai: string; english: string; note?: string }
+): Promise<DeckListItem> {
+  const response = await fetch(
+    `${QUESTION_MANAGER_BASE}/databases/${databaseId}/list/${questionId}`,
+    {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(edit),
+    }
+  );
+  return handleResponse<DeckListItem>(response);
+}
+
+export async function replaceDeckListAudio(
+  databaseId: string,
+  questionId: string,
+  audio: Blob,
+  side: "prompt" | "reply" = "prompt"
+): Promise<DeckListItem> {
+  const body = new FormData();
+  body.set(
+    "audio",
+    new File([audio], "take.webm", { type: audio.type || "audio/webm" })
+  );
+  body.set("side", side);
+  const response = await fetch(
+    `${QUESTION_MANAGER_BASE}/databases/${databaseId}/list/${questionId}/audio`,
+    {
+      method: "PUT",
+      body,
+    }
+  );
+  return handleResponse<DeckListItem>(response);
 }
 
 export async function fetchQuestion(questionId: string): Promise<Question> {

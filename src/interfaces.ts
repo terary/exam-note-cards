@@ -11,6 +11,8 @@ export interface ThaiSoundexSyllable {
 
 export interface ThaiWordBreakdown {
   word: string;
+  /** English gloss for a difficulty-deck column. Parser output does not set this. */
+  gloss?: string;
   error?: string;
   syllables?: { ssg?: string[]; tltk?: string[] };
   soundexSyllables?: ThaiSoundexSyllable[];

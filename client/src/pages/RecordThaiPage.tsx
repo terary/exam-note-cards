@@ -299,9 +299,15 @@ function RecordThaiPage() {
             <button
               type="button"
               className="primary-button"
-              onClick={() => navigate(`/quiz/${RECORDED_DECK_ID}`)}
+              onClick={() =>
+                navigate(
+                  saved.questionId
+                    ? `/quiz/${RECORDED_DECK_ID}/${saved.questionId}`
+                    : `/quiz/${RECORDED_DECK_ID}`
+                )
+              }
             >
-              Practice {RECORDED_DECK_NAME}
+              Practice this recording
             </button>
           </div>
         )}

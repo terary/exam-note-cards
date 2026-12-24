@@ -140,10 +140,12 @@ function MoreInfoMeaning({
   breakdown,
   answerText,
   meaning,
+  usageNote,
 }: {
   breakdown: ThaiPhraseBreakdown;
   answerText?: string;
   meaning?: string;
+  usageNote?: string;
 }) {
   const practice = breakdown.practice;
   const gloss = practice?.gloss || meaning || breakdown.meaning || englishGloss(answerText);
@@ -153,6 +155,7 @@ function MoreInfoMeaning({
       <p className="breakdown-note">
         <span className="breakdown-label">{label}:</span> {gloss}
       </p>
+      <NotesLine usageNote={usageNote} />
       {practice && practice.kind === "particle" && (
         <p className="breakdown-note">sentence-final particle</p>
       )}
@@ -163,6 +166,15 @@ function MoreInfoMeaning({
         </p>
       )}
     </div>
+  );
+}
+
+function NotesLine({ usageNote }: { usageNote?: string }) {
+  return (
+    <p className="breakdown-note breakdown-usage">
+      <span className="breakdown-label">Notes:</span>{" "}
+      {usageNote?.trim() || "[no notes]"}
+    </p>
   );
 }
 
@@ -227,12 +239,8 @@ function MoreInfo({
         breakdown={breakdown}
         answerText={answerText}
         meaning={meaning}
+        usageNote={usageNote}
       />
-      {usageNote && (
-        <p className="breakdown-note breakdown-usage">
-          <span className="breakdown-label">notes:</span> {usageNote}
-        </p>
-      )}
       <WordSections breakdown={breakdown} />
     </details>
   );

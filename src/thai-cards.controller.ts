@@ -161,6 +161,25 @@ export class ThaiCardsController {
     );
   }
 
+  @Get("thai-difficulty/:filename")
+  serveDifficultyAudio(
+    @Param("filename") filename: string,
+    @Res() res: Response
+  ): void {
+    const fullPath = this.thaiCardsService.resolveDifficultyAudio(filename);
+    if (!fullPath) {
+      res.status(404).type("text/plain").send("Audio file not found");
+      return;
+    }
+    res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+    res.setHeader("Content-Type", "audio/mpeg");
+    res.sendFile(fullPath, (error) => {
+      if (error && !res.headersSent) {
+        res.status(404).type("text/plain").send("Audio file not found");
+      }
+    });
+  }
+
   @Get("thai-audio/:filename")
   serveAudio(@Param("filename") filename: string, @Res() res: Response): void {
     const fullPath = this.thaiCardsService.resolveAudioFile(filename);

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import DifficultyMoreInfo from "../components/DifficultyMoreInfo";
 import HeardSoundex from "../components/HeardSoundex";
 import QuizStats from "../components/QuizStats";
 import WordBreakdown from "../components/WordBreakdown";
@@ -11,7 +12,7 @@ import {
   startQuiz,
   submitAnswer,
 } from "../store/quizSlice";
-import { fetchQuestion } from "../api/examApi";
+import { fetchDeckList, fetchQuestion } from "../api/examApi";
 import type { Question } from "../types";
 import "../App.css";
 import ReactMarkdown from "react-markdown";
@@ -45,6 +46,7 @@ function QuizPage() {
   const [specificQuestionError, setSpecificQuestionError] = useState<
     string | null
   >(null);
+  const [advancing, setAdvancing] = useState(false);
   const promptAudioRef = useRef<HTMLAudioElement>(null);
   const replyAudioRef = useRef<HTMLAudioElement>(null);
 
@@ -144,6 +146,7 @@ function QuizPage() {
   const isPronunciation = databaseId === "database-thai-pronunciation";
   const isConversation = databaseId === "database-thai-conversations";
   const isPhrase = databaseId === "database-thai-phrases";
+  const isDifficulty = databaseId === "database-thai-difficulty";
 
   const currentQuestion = questionId
     ? specificQuestion
@@ -176,15 +179,37 @@ function QuizPage() {
     dispatch(revealAnswer());
   };
 
-  const handleSubmitAnswer = () => {
-    dispatch(
-      submitAnswer({
-        correctnessPercentage: correctnessInput,
-        userAnswerText: userAnswerInput,
-        answerNotes: answerNotes,
-        question: questionId ? (specificQuestion ?? undefined) : undefined,
-      })
-    );
+  const handleSubmitAnswer = async () => {
+    if (!databaseId || advancing) return;
+    setAdvancing(true);
+    try {
+      const result = await dispatch(
+        submitAnswer({
+          correctnessPercentage: correctnessInput,
+          userAnswerText: userAnswerInput,
+          answerNotes: answerNotes,
+          question: questionId ? (specificQuestion ?? undefined) : undefined,
+        })
+      );
+      if (!questionId || !submitAnswer.fulfilled.match(result)) {
+        return;
+      }
+
+      let orderedIds = quizState.questions.map((question) => question.questionId);
+      if (!orderedIds.length) {
+        const deck = await fetchDeckList(databaseId);
+        orderedIds = deck.items.map((item) => item.questionId);
+      }
+      const index = orderedIds.indexOf(questionId);
+      const nextId = index >= 0 ? orderedIds[index + 1] : undefined;
+      if (nextId) {
+        navigate(`/quiz/${databaseId}/${nextId}`);
+      } else {
+        navigate(`/list/${databaseId}`);
+      }
+    } finally {
+      setAdvancing(false);
+    }
   };
 
   const handleBackToDatabases = () => {
@@ -293,7 +318,15 @@ function QuizPage() {
             />
           )}
 
-          {!isConversation &&
+          {isDifficulty && currentQuestion.wordBreakdown && (
+            <DifficultyMoreInfo
+              breakdown={currentQuestion.wordBreakdown}
+              usageNote={currentQuestion.usageNote}
+            />
+          )}
+
+          {!isDifficulty &&
+          !isConversation &&
           currentQuestion.questionAudio &&
           currentQuestion.wordBreakdown ? (
             <WordBreakdown
@@ -309,6 +342,7 @@ function QuizPage() {
               }
             />
           ) : (
+            !isDifficulty &&
             !isConversation &&
             currentQuestion.wordBreakdown && (
               <HeardSoundex
@@ -421,9 +455,9 @@ function QuizPage() {
                   <button
                     className="primary-button"
                     onClick={handleSubmitAnswer}
-                    disabled={!hasAdjustedSlider}
+                    disabled={!hasAdjustedSlider || advancing}
                   >
-                    Record &amp; Next
+                    {advancing ? "Saving..." : "Record & Next"}
                   </button>
                 </>
               )}

@@ -5,6 +5,10 @@
   color: #1f2933;
 }
 
+.deck-list-page {
+  max-width: 1120px;
+}
+
 .page-header {
   display: flex;
   justify-content: space-between;
@@ -114,6 +118,13 @@
   padding: 0.5rem 1rem;
   font-size: 0.875rem;
   margin: 0;
+}
+
+.quiz-actions {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.5rem;
 }
 
 button {
@@ -350,6 +361,56 @@ button:not(:disabled):hover {
   cursor: pointer;
   font-weight: 600;
   color: #102a43;
+}
+
+.difficulty-scroll {
+  overflow-x: auto;
+  margin-top: 0.85rem;
+}
+
+.difficulty-columns {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0.75rem 0;
+}
+
+.difficulty-columns > tbody > tr > td {
+  vertical-align: top;
+  border: 1px solid #d9e2ec;
+  border-radius: 8px;
+  padding: 0.65rem 0.75rem;
+  background: #ffffff;
+}
+
+.difficulty-fields {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.difficulty-fields caption {
+  caption-side: top;
+  margin-bottom: 0.4rem;
+  text-align: left;
+  font-weight: 600;
+  color: #102a43;
+}
+
+.difficulty-fields th {
+  padding: 0.22rem 0.6rem 0.22rem 0;
+  text-align: left;
+  font-weight: 600;
+  color: #52606d;
+  white-space: nowrap;
+  vertical-align: top;
+}
+
+.difficulty-fields td {
+  padding: 0.22rem 0;
+  vertical-align: top;
+}
+
+.difficulty-spelling {
+  font-size: 1.15rem;
 }
 
 .breakdown-source {
@@ -736,10 +797,87 @@ input[type="range"] {
   line-height: 1.4;
 }
 
-.list-note {
-  margin-top: 0.25rem;
-  font-size: 0.85rem;
-  color: #52606d;
+.deck-list-table .list-question-cell,
+.deck-list-table .list-answer-cell {
+  white-space: pre-wrap;
+  max-width: 22rem;
+  vertical-align: top;
+}
+
+.list-row-actions {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0.35rem;
+}
+
+.deck-list-table .table-button {
+  padding: 0.4rem 0.7rem;
+  font-size: 0.8rem;
+}
+
+.deck-list-table th,
+.deck-list-table td {
+  padding: 0.75rem 0.85rem;
+}
+
+.danger-button {
+  background-color: #dc2626;
+  color: #ffffff;
+}
+
+.danger-button:hover {
+  background-color: #b91c1c;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(15, 23, 42, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 1.5rem;
+}
+
+.modal-card {
+  width: min(36rem, 100%);
+  max-height: 90vh;
+  overflow-y: auto;
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 1.5rem;
+  box-shadow: 0 20px 40px rgba(15, 23, 42, 0.2);
+}
+
+.modal-card h2 {
+  margin: 0 0 1rem;
+}
+
+.modal-card .field {
+  display: block;
+  margin-bottom: 1rem;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.replace-recording .question-audio {
+  display: block;
+  width: 100%;
+  margin: 0.5rem 0;
+}
+
+.delete-preview {
+  margin: 0.75rem 0 0;
+  padding: 0.75rem 1rem;
+  background: #f8fafc;
+  border-radius: 8px;
+  font-size: 1.15rem;
 }
 
 .bad-tag {

@@ -339,7 +339,7 @@ const quizSlice = createSlice({
         state.error = undefined;
       })
       .addCase(submitAnswer.fulfilled, (state, action) => {
-        if (state.status !== "ready" || !state.currentQuestion) {
+        if (state.status !== "ready") {
           return;
         }
         const { questionId, correctnessPercentage, userAnswerText, pickedFromList } =
@@ -364,9 +364,12 @@ const quizSlice = createSlice({
         state.correctnessByQuestion[questionId] = correctnessPercentage;
         state.userAnswerByQuestion[questionId] = userAnswerText;
         if (pickedFromList) {
-          // The learner chose this card from the list; the quiz queue stays put.
+          // List practice advances in the page by opening the next card.
           state.answerRevealed = false;
           state.submissionCount += 1;
+          return;
+        }
+        if (!state.currentQuestion) {
           return;
         }
         getNextQuestion(state);

@@ -29,7 +29,8 @@
     "section:build": "bash scripts/build-section.sh",
     "import-batch-phrases": "ts-node -r tsconfig-paths/register scripts/import-batch-phrases.ts",
     "fill:word-breakdowns": "ts-node -r tsconfig-paths/register scripts/fill-word-breakdowns.ts",
-    "import:pronunciation-practice": "ts-node -r tsconfig-paths/register scripts/import-pronunciation-practice.ts"
+    "import:pronunciation-practice": "ts-node -r tsconfig-paths/register scripts/import-pronunciation-practice.ts",
+    "import:thai-difficulty": "ts-node -r tsconfig-paths/register scripts/import-thai-difficulty.ts"
   },
   "keywords": [],
   "author": "",

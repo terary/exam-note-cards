@@ -11,13 +11,15 @@ import { Model } from "mongoose";
 import { createHash } from "crypto";
 import { existsSync } from "fs";
 import { mkdir, readFile, writeFile } from "fs/promises";
-import { join } from "path";
+import { basename, join } from "path";
 import { v4 as uuid } from "uuid";
 import { Database, DatabaseDocument } from "./schemas/database.schema";
 import { Question, ThaiPhraseBreakdown, ThaiSoundexCodes } from "./interfaces";
 
 export const THAI_PHRASES_ID = "database-thai-phrases";
 export const THAI_SOUNDBITES_ID = "database-thai-soundbites";
+export const THAI_DIFFICULTY_ID = "database-thai-difficulty";
+export const THAI_DIFFICULTY_NAME = "Thai Difficulty";
 export const THAI_CONVERSATIONS_ID = "database-thai-conversations";
 export const THAI_PRONUNCIATION_ID = "database-thai-pronunciation";
 export const THAI_RECORDED_SOUNDBITES_ID = "database-thai-recorded-soundbites";
@@ -29,7 +31,9 @@ const TRANSLATE_KEY_FILE =
   "/Users/tmac/restored-backup/tmc/projects/gabby-soundex-comparator/PoCs/text-translation/api-key";
 
 const AUDIO_DIR = join(process.cwd(), "media", "thai");
+const DIFFICULTY_DIR = join(process.cwd(), "media", "Thai-difficulty");
 const AUDIO_NAME = /^[a-f0-9]{64}\.(m4a|webm)$/;
+const DIFFICULTY_NAME = /^[a-z]+\.mp3$/;
 const BUNDLE_AUDIO = /^[a-z0-9]+(?:-[a-z0-9]+)*\.m4a$/;
 
 interface BundleItem {
@@ -373,6 +377,50 @@ export class ThaiCardsService {
     return [...database.questionsWithAnswers].reverse().map((q) => toQuestion(q));
   }
 
+  async replaceDeckAudio(
+    databaseId: string,
+    questionId: string,
+    file: AudioUpload | undefined,
+    side = "prompt"
+  ): Promise<Question> {
+    if (side !== "prompt" && side !== "reply") {
+      throw new BadRequestException("Choose prompt or reply audio");
+    }
+    const database = await this.databaseModel.findOne({ databaseId }).exec();
+    const question = database?.questionsWithAnswers?.find(
+      (item) => item.questionId === questionId
+    );
+    if (!database || !question) {
+      throw new NotFoundException("Card not found");
+    }
+
+    const buffer = assertWebm(file);
+    const analysis =
+      databaseId === THAI_RECORDED_SOUNDBITES_ID && side === "prompt"
+        ? await this.analyzeRecording(file)
+        : null;
+    const questionAudio = await this.saveWebm(buffer);
+    if (analysis) {
+      question.questionAudio = questionAudio;
+      question.answerText = analysis.transcript;
+      question.wordBreakdown = analysis.breakdown;
+    } else if (side === "reply") {
+      if (databaseId !== THAI_CONVERSATIONS_ID) {
+        throw new BadRequestException("Only conversations have reply audio");
+      }
+      question.answerAudio = questionAudio;
+    } else {
+      question.questionAudio = questionAudio;
+    }
+
+    database.markModified("questionsWithAnswers");
+    await database.save();
+    this.logger.log(
+      `Replaced ${side} audio for '${questionId}' in '${databaseId}' with ${questionAudio}`
+    );
+    return toQuestion(question);
+  }
+
   async replaceSoundbiteAudio(
     questionId: string,
     file: AudioUpload | undefined
@@ -444,6 +492,14 @@ export class ThaiCardsService {
       return null;
     }
     const fullPath = join(AUDIO_DIR, filename);
+    return existsSync(fullPath) ? fullPath : null;
+  }
+
+  resolveDifficultyAudio(filename: string): string | null {
+    if (!DIFFICULTY_NAME.test(filename) || filename !== basename(filename)) {
+      return null;
+    }
+    const fullPath = join(DIFFICULTY_DIR, filename);
     return existsSync(fullPath) ? fullPath : null;
   }
 
