@@ -40,6 +40,10 @@ function QuestionListPage() {
   const [editData, setEditData] = useState<UpdateQuestionDto>({});
   const [editTagsInput, setEditTagsInput] = useState("");
   const [editDomainsInput, setEditDomainsInput] = useState("");
+  const [editHistory, setEditHistory] = useState<AnswerHistoryRecord[]>([]);
+  const [editHistoryStatus, setEditHistoryStatus] = useState<
+    "idle" | "loading" | "ready" | "error"
+  >("idle");
 
   useEffect(() => {
     if (!databaseId) {
@@ -107,6 +111,7 @@ function QuestionListPage() {
           setEditTagsInput((existingQuestion.tags || []).join(", "));
           setEditDomainsInput((existingQuestion.domains || []).join(", "));
           setShowEditModal(true);
+          void loadHistoryForEdit(existingQuestion.questionId);
         } else {
           // Question not in list, fetch it directly
           const question = await fetchQuestion(questionId);
@@ -123,6 +128,7 @@ function QuestionListPage() {
           setEditTagsInput((question.tags || []).join(", "));
           setEditDomainsInput((question.domains || []).join(", "));
           setShowEditModal(true);
+          void loadHistoryForEdit(question.questionId);
         }
       } catch (err) {
         const message =
@@ -168,9 +174,39 @@ function QuestionListPage() {
     }
   };
 
+  const resetEditHistory = () => {
+    setEditHistory([]);
+    setEditHistoryStatus("idle");
+  };
+
+  const loadHistoryForEdit = async (id: string) => {
+    const cached = answerHistory.get(id);
+    if (cached) {
+      setEditHistory(cached);
+      setEditHistoryStatus("ready");
+      return;
+    }
+
+    setEditHistoryStatus("loading");
+    try {
+      const history = await fetchQuestionAnswerHistory(id);
+      setAnswerHistory((prev) => {
+        const next = new Map(prev);
+        next.set(id, history);
+        return next;
+      });
+      setEditHistory(history);
+      setEditHistoryStatus("ready");
+    } catch {
+      setEditHistory([]);
+      setEditHistoryStatus("error");
+    }
+  };
+
   const handleCloseEditModal = () => {
     setShowEditModal(false);
     setEditingQuestion(null);
+    resetEditHistory();
     // Remove questionId from URL when closing modal (only if it exists)
     if (databaseId && questionId) {
       navigate(`/question-manager/${databaseId}/questions`, { replace: true });
@@ -192,6 +228,7 @@ function QuestionListPage() {
     setEditTagsInput(question.tags?.join(", ") || "");
     setEditDomainsInput(question.domains.join(", "));
     setShowEditModal(true);
+    void loadHistoryForEdit(question.questionId);
   };
 
   const handleUpdateQuestion = async () => {
@@ -847,6 +884,7 @@ function QuestionListPage() {
             setShowEditModal(false);
             setEditingQuestion(null);
             setEditData({});
+            resetEditHistory();
           }}
         >
           <div
@@ -895,6 +933,73 @@ function QuestionListPage() {
                 }
                 placeholder="Enter the answer..."
               />
+            </div>
+
+            <div style={{ marginBottom: "1rem" }}>
+              <label style={{ display: "block", marginBottom: "0.5rem", fontWeight: 600 }}>
+                Answer Notes
+              </label>
+              <div
+                style={{
+                  padding: "0.75rem 1rem",
+                  backgroundColor: "#f8fafc",
+                  border: "1px solid #e2e8f0",
+                  borderRadius: "8px",
+                }}
+              >
+                {editHistoryStatus === "loading" && (
+                  <p style={{ margin: 0, color: "#64748b" }}>Loading notes…</p>
+                )}
+                {editHistoryStatus === "error" && (
+                  <p style={{ margin: 0, color: "#b91c1c" }}>
+                    Could not load answer notes.
+                  </p>
+                )}
+                {editHistoryStatus === "ready" && editHistory.length === 0 && (
+                  <p style={{ margin: 0, color: "#64748b" }}>No answer notes yet.</p>
+                )}
+                {editHistoryStatus === "ready" &&
+                  editHistory.map((record) => {
+                    const flawed = record.userCorrectnessPercentage < 0;
+                    const notes = record.answerNotes?.trim();
+                    return (
+                      <div
+                        key={`${record.sessionId}-${record.recordedAt}`}
+                        style={{
+                          marginBottom: "0.75rem",
+                          padding: "0.75rem",
+                          backgroundColor: flawed ? "#fef2f2" : "#ffffff",
+                          border: flawed ? "1px solid #fecaca" : "1px solid #e2e8f0",
+                          borderRadius: "6px",
+                        }}
+                      >
+                        <div
+                          style={{
+                            display: "flex",
+                            justifyContent: "space-between",
+                            gap: "0.75rem",
+                            marginBottom: notes ? "0.5rem" : 0,
+                            fontSize: "0.875rem",
+                            color: flawed ? "#b91c1c" : "#64748b",
+                            fontWeight: flawed ? 600 : 500,
+                          }}
+                        >
+                          <span>
+                            {flawed
+                              ? "Flawed question (-1)"
+                              : `${record.userCorrectnessPercentage}%`}
+                          </span>
+                          <span>
+                            {new Date(record.recordedAt).toLocaleString()}
+                          </span>
+                        </div>
+                        <div style={{ whiteSpace: "pre-wrap", color: "#1f2933" }}>
+                          {notes || "No notes on this attempt."}
+                        </div>
+                      </div>
+                    );
+                  })}
+              </div>
             </div>
 
             <div style={{ marginBottom: "1rem" }}>
@@ -1000,6 +1105,7 @@ function QuestionListPage() {
                   setShowEditModal(false);
                   setEditingQuestion(null);
                   setEditData({});
+                  resetEditHistory();
                 }}
                 style={{ backgroundColor: "#64748b" }}
               >

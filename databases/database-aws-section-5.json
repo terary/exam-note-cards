@@ -1,0 +1,2349 @@
+{
+  "databaseName": "AWS Section 5",
+  "databaseId": "database-aws-section-5",
+  "questionsWithAnswers": [
+    {
+      "questionId": "ea0eaf13-e56c-41d4-8425-05fdc7e148be",
+      "questionText": "What are the instance families? What does each mean (7)?\nT2/T3, etc.\nHint \"P\" is an instance type family but not in this exam.",
+      "answerText": "- R: applications that needs a lot of **[R]AM** – in-memory caches\n- C: applications that needs good **[C]PU** – compute / databases\n- M: applications that are balanced (think **“medium”**) – general / web app\n- I: applications that need good local **I/O** (instance storage) – databases\n- G: applications that need a **[G]PU** – video rendering / machine learning\n- T2 / T3: **burstable** instances (up to a capacity)\n- T2 / T3 - unlimited: **unlimited burst**",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "b9a6ef24-237a-45e6-9da8-7552bdb0d43c",
+      "questionText": "What are the three EC2 placement strategies? What advantages?",
+      "answerText": "- Group Strategies:\n  - Cluster—clusters instances into a low-latency group in a single Availability Zone\n  - Spread—spreads instances across underlying hardware (max 7 instances per group per\n    AZ) – critical applications\n  - Partition—spreads instances across many different partitions (which rely on different sets\n    of racks) within an AZ. Scales to 100s of EC2 instances per group (Hadoop, Cassandra,\n    Kafka)",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "eb069c7a-6be7-4023-bcbf-012cfb301be1",
+      "questionText": "**EXAM** how to move an instance from one placement group to another?",
+      "answerText": "- You can move an instance into or out of a placement group\n  - Your first need to stop it\n  - You then need to use the CLI (modify-instance-placement)\n  - You can then start your instance",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "6cbcedad-2268-4b2e-834c-de66b260018e",
+      "questionText": "What are the various \"Launch Types\"(5)? What are the advantages of each?",
+      "answerText": "- **On Demand** Instances: short workload, predictable pricing, reliable\n- **Spot Instances**: short workloads, for cheap, can lose instances (not reliable)\n- **Reserved**: (MINIMUM 1 year)\n  - Reserved Instances: long workloads\n  - **Convertible Reserved Instances**: long workloads with flexible instances\n  - Highest to lowest discount: All Upfront payment, Partial Upfront payment, no Upfront\n- **Dedicated Instances**: no other customers will share your hardware\n- **Dedicated Hosts**: book an entire physical server, control instance placement\n  - Great for software licenses that operate at the core, or CPU socket level\n  - Can define host affinity so that instance reboots are kept on the same host",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "72e5c16a-6da3-46c2-b183-2c9bedb61fda",
+      "questionText": "What are the EC2 Metrics (4)? What is one thing that is not a metric that you would expect? One metric is valid only for Instance Store instances?",
+      "answerText": "- `CPU`: CPU Utilization + Credit Usage / Balance\n- `Network`: Network In / Out\n- `Status Check`:\n  - Instance status = check the EC2 VM\n  - System status = check the underlying hardware\n- `Disk`: Read / Write for Ops / Bytes (**only for instance store** otherwise you get these metrics directly)\n\n- RAM is NOT included in the AWS EC2 metrics (**EXAM**)",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "40a8ba32-bfdb-4802-b875-716869ca5a66",
+      "questionText": "With instance recovery, what instance properties are restored?",
+      "answerText": "- Recovery: Same Private, Public, Elastic IP, metadata, placement group\n\n> I think AMI is missing from this list",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "f91da499-c994-44e7-86fa-5f3808e8dbf8",
+      "questionText": "HPC Data Transfer. What are the 2 main categories",
+      "answerText": "- Direct Connect\n- DataSync where we have to install the DataSync agents and they will help us move large amount of data between on-premise __NFS or SMB systems into S3, EFS or FSx for Windows__.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "c2ecb65b-f800-48d3-9eb3-0c9308079159",
+      "questionText": "HPC Compute. What are the two factors to consider (one is really obvious)",
+      "answerText": "- EC2 instances.\n--  CPU Optimized (CPU optimized or GPU)\n--  Spot Instance (Spot Instances or Spot Fleets) cost saving and Auto Scaling\n\n- EC2 placement group of type _cluster_ (great to get the best network performance, so low latency, 10Gps for example). Everything is on the same rack.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "5e11f14b-22ad-4daa-9962-e3bd67b63497",
+      "questionText": "What is \"SR-IOV\"",
+      "answerText": "SR-IOV stands for Single Root I/O Virtualization.\n\nIt's a hardware-based virtualization technology that allows a single physical network interface card (NIC) to appear as multiple virtual NICs, allowing multiple EC2 instances to share the physical network hardware with improved performance and lower latency.\n\nProbably not on the exam but good to know",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "6a1faef5-2f92-462d-8281-61fc55d65cb7",
+      "questionText": "HPC Compute and Networking.  This is less about transfer but more about network interfacing.\n\nWhat are the two options and their advantages/limitations.\n\n__EXAM__",
+      "answerText": "- EC2 Enhanced Networking (SR-IOV)\n-  Higher bandwidth, higher PPS (packet per second), lower latency\n-  Option 1: Elastic Network Adapter (ENA) up to 100 Gbps __EXAM__\n-  Option 2: Intel 82599 VF up to 10 Gbps – LEGACY\n\n- Elastic Fabric Adapter (EFA)\n-  Improved ENA for HPC, only works for Linux\n-  Great for inter-node communications, tightly coupled workloads\n-  Leverages Message Passing Interface (MPI) standard\n-  Bypasses the underlying Linux OS to provide low-latency, reliable transport",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "6ba24979-7aae-4189-81fc-b8425ddf712b",
+      "questionText": "So it is quite common in the exam that you will be asked to differentiate between an ENA, an EFA, or ENI.\nWhat is ENA, EFA, ENI.  (Think HPC Network interface).",
+      "answerText": "- ENI stands for Elastic Network Interface.\n-  Standard EC2 Interface\n- ENA - Elastic Network Adapter (ENA) up to 100 Gbps\n-  Better performing\n- EFA - Elastic Fabric Adapter (EFA)\n-  Best performing",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "5f92e461-b53d-43ca-b4e3-9e8d40e9ff83",
+      "questionText": "What are the storage options for HPC.  Kinda of a trick question as its not specific to HPC.\n\nWhat is the best HPC option?",
+      "answerText": "- Instance-attached storage:\n - EBS: scale up to 256,000 IOPS with io2 Block Express\n - Instance Store: scale to millions of IOPS, linked to EC2 instance, low latency\n\n- Network storage:\n - Amazon S3: large blob, not a file system\n - Amazon EFS: scale IOPS based on total size, or use provisioned IOPS\n - Amazon FSx for Lustre:\n - HPC optimized distributed file system, millions of IOPS Backed by S3",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "8f07b1aa-9925-4662-95f0-7b0d7c85f9eb",
+      "questionText": "What are the options for HPC Automation and Orchestration?",
+      "answerText": "- AWS Batch\n - AWS Batch supports multi-node parallel jobs, which enables you to run single jobs that span multiple EC2 instances.\n - Easily schedule jobs and launch EC2 instances accordingly\n\n- AWS ParallelCluster\n - Open source cluster management tool to deploy HPC on AWS\n - Configure with text files\n - Automate creation of __VPC, Subnet, cluster type and instance types__",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "a2992989-d78b-493e-ae37-ff9e24fabd20",
+      "questionText": "What are the main aspects of HPC.\n\nThis is not likely an exam question but rather good overview/context for the other questions that may come up",
+      "answerText": "- Data Management & Transfer (internode transfer/ec2 data share)\n- Compute and Networking\n- Storage\n- Automation and Orchestration",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "412847ea-c4b4-48d5-bcd2-ff0293bb77c8",
+      "questionText": "What are the three (3) ASG - Dynamic Policy Types?\n\nWhen how to use each? During business hours we know we need...?",
+      "answerText": "Auto Scaling Groups – Dynamic Scaling Policies\n- Target Tracking Scaling\n - Most simple and easy to set-up\n - Example: I want the average ASG CPU to stay at around 40%\n\n- Simple / Step Scaling\n - When a CloudWatch alarm is triggered (example CPU > 70%), then add 2 units\n - When a CloudWatch alarm is triggered (example CPU < 30%), then remove 1\n\n- Scheduled Actions\n - Anticipate a scaling based on known usage patterns\n - Example: increase the min capacity to 10 at 5 pm on Fridays",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "4afeeb7b-2f30-4ce0-b000-727d4426a2e8",
+      "questionText": "What is Predictive scaling and how/why is it reasonable safe?",
+      "answerText": "- Predictive scaling: Continuously forecast load and schedule scaling ahead\n - Learn daily/ weekly cycles from history (min 24 hours, up to 14 days)\n - Start in forecast only mode: check the forecast before it scales\n - Pre-launch: instances start N minutes before the forecast (boot time)\n - Combine with target tracking for unexpected spikes",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "6d086ddd-9449-4b4a-bb40-8f394dc0ddba",
+      "questionText": "What are the two main types of Auto Scaling",
+      "answerText": "Dynamic and Predictive\n\nDynamic is based on some metrics or schedule.  Where predictive looks at current/past behavior and forecast expected behavior.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "0b9fdd4c-38e4-4a0d-b5f2-8b7a0b89d22a",
+      "questionText": "AutoScaling\nWhat are: \n- Lifecycle Hooks\n- INstance scale-in protection\n- how to upgrade AMI",
+      "answerText": "- Spot Fleet support (mix on Spot and On-Demand instances)\n- Lifecycle Hooks:\n - Perform actions before an instance is in service, or before it is terminated\n - Examples: cleanup, log extraction, special health checks\n\n-Instance scale-in protection (whole ASG or one instance): never chosen for scale-in\n - eg: SQS worker protects itself during long jobs, then removes the protection\n - EC2 instances protection does NOT stop ASG scale in\n\n\n- To upgrade an AMI, must update the launch configuration / template\n - Then terminate instances manually (CloudFormation can help)\n - Or use EC2 Instance Refresh for Auto Scaling",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "982e2675-3539-46ad-9986-81b9e0fd50bb",
+      "questionText": "What are the 9 ASG processes?",
+      "answerText": "Auto Scaling – Scaling Processes\n- Launch: Add a new EC2 to the group, increasing the capacity\n- Terminate: Removes an EC2 instance from the group, decreasing its capacity.\n- HealthCheck: Checks the health of the instances\n- ReplaceUnhealthy: Terminate unhealthy instances and re-create them\n- AZRebalance: Balancer the number of EC2 instances across AZ\n- AlarmNotification: Accept notification from CloudWatch\n- ScheduledActions: Performs scheduled actions that you create.\n- AddToLoadBalancer: Adds instances to the load balancer or target group\n- InstanceRefresh: Perform an instance refresh\n- We can suspend these processes!",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "bca03b3b-725f-4b60-8479-a0c3a86804d1",
+      "questionText": "What are the three options for updating ASG instances, the pros and cons?\n\nIts likely the exam with give use case and you will have to choose which is best.",
+      "answerText": "Option 1\nUpdate the launch template (v1 -> v2) and increase capacity\nnew instances will have v2, older will have v1.\nwe can test the application and when done reduce capacity (I assume will take done v1, doubt it, may have to manually kill).  During the transition traffic goes to any v1 or v2\n\nOption 2\nCreate a second target group, second ASG,  At the ALB level we can split between ASG/Target Group.  This allows for controlled traffic flow.  Verify at 10%, 50%, 100%..  It's nice because client only sees the one ALB\n\n\nOption 3\nCreate second ALB, ASG.  Use R53, create weight record to send traffic to the different ALBs.  This requires clients to be well behaved, therefore we have need to migrate slowly.. risk that client's don't respect DNS/TTL.  This is good for improved testing.. We can test at the ALB, load testing etc.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "5b0cf8fa-37ce-4c58-806d-cc594de498c3",
+      "questionText": "What are the three options for updating ASG instances, the pros and cons?\n\nIts likely the exam with give use case and you will have to choose which is best.",
+      "answerText": "## **Option 1 – Update existing ASG (rolling capacity change)**\n\n**Process:**\n\n- Update Launch Template from v1 to v2.\n- Increase desired capacity to launch new instances using v2.\n- Both v1 and v2 instances run simultaneously.\n- Test the new instances while both versions receive traffic.\n- Once verified, terminate the old v1 instances and return capacity to normal.\n\n**Pros**\n\n- Simple and relatively inexpensive.\n- No second ASG or ALB required.\n- New instances can be tested before removing old ones.\n- Can maintain availability during the transition.\n\n**Cons**\n\n- No inherent control over traffic distribution between v1 and v2.\n- Both versions may receive production traffic immediately.\n- Requires careful instance termination and capacity management.\n- Application compatibility between versions may be necessary.\n\n**Important:** Reducing desired capacity does not guarantee that ASG will terminate v1 instances first. You need an appropriate termination policy or instance refresh strategy.\n\n## **Option 2 – Blue/Green using two ASGs and two Target Groups**\n\n**Process:**\n\n- Create a second ASG using Launch Template v2.\n- Create a second Target Group and register the new ASG instances.\n- Configure the ALB to forward traffic to both Target Groups.\n- Adjust traffic weights (10%, 50%, 100%) as confidence increases.\n- Once verified, remove the old ASG and Target Group.\n\n**Pros**\n\n- Controlled traffic distribution between old and new versions.\n- Both versions use the same ALB endpoint.\n- Easy to progressively migrate traffic.\n- Straightforward rollback by shifting traffic back to the old Target Group.\n- Independent scaling of each ASG.\n\n**Cons**\n\n- Additional infrastructure and cost during migration.\n- More configuration and monitoring.\n- ALB traffic weights do not necessarily guarantee exact percentages of individual requests or users.\n- Requires application compatibility during the transition.\n\n## **Option 3 – Blue/Green using two ALBs and Route 53 weighted records**\n\n**Process:**\n\n- Create a second ASG using Launch Template v2.\n- Create a second ALB and register the new ASG.\n- Configure Route 53 weighted records pointing to both ALBs.\n- Gradually adjust DNS weights (10%, 50%, 100%).\n- Once verified, remove the old infrastructure.\n\n**Pros**\n\n- Complete separation of old and new environments.\n- Independent ALB configurations, listeners, rules and security settings.\n- Excellent for testing, load testing and validating the new environment.\n- Can test the new environment independently before directing production traffic.\n- Rollback by changing DNS weights.\n\n**Cons**\n\n- Additional infrastructure and cost.\n- DNS caching and client behavior make traffic distribution less predictable.\n- DNS TTL does not guarantee that clients will honor the specified expiration.\n- Rollback may be delayed by DNS caching.\n- Clients may continue reaching the old ALB after the weight changes.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "3ab1cbbf-eb6c-47d3-b1ee-c8bb48ed8b6c",
+      "questionText": "What happens when the Spot price exceeds your maximum bid price, and what grace period is provided?",
+      "answerText": "AWS can reclaim the Spot Instance. You can choose to stop or terminate it, and AWS provides a two-minute grace period to shut down applications and save data.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "80bf6c75-f893-42bd-b9bd-b49449f6d1cf",
+      "questionText": "What are the four Spot Fleet allocation strategies, and what is the primary advantage of each?",
+      "answerText": "- Lowest Price: Selects the cheapest pool; best for short workloads and cost savings.\n- Diversified: Distributes instances across pools; improves availability.\n- Capacity Optimized: Selects pools with optimal available capacity.\n- Price Capacity Optimized: Prioritizes pools with the best available capacity, then considers price; recommended for most workloads.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "992714e4-2d23-4e8f-ad38-674ea660a5c1",
+      "questionText": "What is the main difference between a Spot Instance request and a Spot Fleet?",
+      "answerText": "A Spot Instance request specifies the particular instance type and Availability Zone. A Spot Fleet allows multiple instance types and Availability Zones (launch pools) and automatically selects appropriate pools to meet capacity and pricing requirements.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "c074b299-4896-4218-8827-2a0a68405dc1",
+      "questionText": "In an ECS task, which networking mode provides each task with its own ENI, private IP address, and security group?",
+      "answerText": "AWS VPC (awsvpc) networking mode.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "e497abd0-e85f-40f8-bbd8-16ea9374d761",
+      "questionText": "What are the three IAM roles associated with ECS, and what is the primary responsibility of each?",
+      "answerText": "- EC2 Instance Profile: Allows the ECS agent to register the EC2 instance with ECS and communicate with the ECS service.\n- Task Execution Role: Used by ECS or Fargate to start tasks, pull images from ECR, send logs, and retrieve secrets.\n- Task Role: Allows application code running inside the task to make AWS API calls, such as accessing S3 or DynamoDB.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "604f07bc-27d7-4bc0-86cf-9e300684fec0",
+      "questionText": "For the AWS exam: If a question requires individual security groups for each ECS task, which networking mode should you choose, and why?\n\n__EXAM__",
+      "answerText": "AWS VPC (awsvpc) networking mode, because each task receives its own ENI and security group.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "26a08e40-780f-49bc-9e2e-950f84de99db",
+      "questionText": "What is Amazon ECS Service Connect used for?",
+      "answerText": "It allows ECS services to discover and communicate with each other reliably using short service names, without writing networking code.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "c28757ff-9171-46cc-a365-ecaddf6a52b5",
+      "questionText": "What does the Envoy proxy do in Amazon ECS Service Connect?",
+      "answerText": "It handles retries, timeouts, and outlier detection. Traffic metrics are available in Amazon CloudWatch.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "abf9daa4-dc9e-4c65-834f-0508b79b93ef",
+      "questionText": "What is the difference between ECS Service Connect and VPC Lattice?",
+      "answerText": "ECS Service Connect connects ECS services. VPC Lattice supports service connectivity across mixed compute environments, including ECS, EKS, Lambda, and EC2.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "1771d81c-f81e-491c-9afb-6d6f6b48fcfe",
+      "questionText": "What is Amazon ECR used for, and what are its two repository types? (think who can access them)",
+      "answerText": "Amazon Elastic Container Registry stores and manages Docker images. It supports private and public repositories.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "1404552f-e1e8-48d5-bd4f-82f9efc8245c",
+      "questionText": "What is the difference between ECR basic scanning and enhanced scanning?",
+      "answerText": "Basic scanning uses ECR's scanning service to identify common vulnerabilities. Enhanced scanning uses Amazon Inspector to identify operating system and programming language vulnerabilities, and supports continuous rescanning.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "c17543b9-0c0b-40b9-bab0-2d42c1e517f5",
+      "questionText": "What is important to know about ECR cross-region and cross-account replication?",
+      "answerText": "Only images pushed after the replication rule is created are replicated. Existing images must be re-pushed. Registry policies are not automatically copied.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "fd81ce97-a39c-4d3d-a024-6677053eaebd",
+      "questionText": "How can a CodePipeline prevent deployment of container images with critical vulnerabilities?",
+      "answerText": "After CodeBuild pushes an image to ECR, a pipeline step waits for the scan to complete and checks the findings through the ECR API. If critical or high-severity findings exist, the build fails and the pipeline stops.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "1e7690a3-3b64-4950-94f8-79f3d8051ed0",
+      "questionText": "How can multiple AWS accounts share a central ECR registry?",
+      "answerText": "Create an ECR registry in a shared services account and configure a resource-based repository policy using the AWS:PrincipalOrgID condition to allow accounts in the organization to pull images.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "efb42f4e-7122-4530-b33e-e51b0d3026eb",
+      "questionText": "What is the pattern for replication of ECR Imagine.  Specifically think account/organizations.",
+      "answerText": "There will be a \"shared services\" account that handles the ECR and member accounts will use that to as the replication source",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "b5419ee6-45d9-4754-aa13-032646277649",
+      "questionText": "What is Amazon EKS, and what is Kubernetes?",
+      "answerText": "Amazon Elastic Kubernetes Service (EKS) is AWS's managed Kubernetes service. Kubernetes is an open-source system for automated deployment, scaling, and management of containerized applications.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "a320b253-6399-4f18-ba3d-b1e9dee540a0",
+      "questionText": "What is the main difference between ECS and EKS?",
+      "answerText": "ECS is AWS-specific and not open-source. EKS uses Kubernetes, which is open-source and cloud agnostic, providing a more standardized container platform across cloud providers.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "ec9f87db-dd9f-41d7-901d-9b4eb0236139",
+      "questionText": "What are the three ways to manage or run nodes in an EKS cluster?",
+      "answerText": "Managed node groups (AWS manages the EC2 nodes), self-managed nodes (you manage the EC2 nodes and Auto Scaling group), and Fargate (serverless, with no nodes to manage).",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "b4e354c4-bbb3-42fc-b677-d5ee52772e9f",
+      "questionText": "In Kubernetes, what is a Pod, and what does it run on?",
+      "answerText": "A Pod is a Kubernetes workload unit, similar to an ECS task. Pods run on EKS worker nodes.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "fef81973-c749-4d1e-87ee-ccd5910da7cf",
+      "questionText": "Which storage option works with EKS Fargate, according to the lecture?",
+      "answerText": "Amazon EFS. The lecture identifies EFS as the only listed storage option that works with Fargate.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "4019396d-78d9-4f81-a9dd-17ccc198b0f2",
+      "questionText": "What is CSI in Amazon EKS, and what is it used for?\n\n__EXAM__",
+      "answerText": "CSI stands for Container Storage Interface. EKS uses CSI-compliant drivers to attach and manage storage volumes through Kubernetes StorageClass manifests.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "cbd97237-ee37-45fe-b3ab-62f07852b407",
+      "questionText": "How does Amazon EKS Pod Identity allow Pods to access AWS services?",
+      "answerText": "A Kubernetes Service Account is associated with an IAM role. Pods using that Service Account receive temporary credentials for the role and can make AWS API calls to services such as S3 and DynamoDB. The EKS Pod Identity Agent provides the credential bridge.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "c19a5370-429c-4280-beda-e972b292bfda",
+      "questionText": "What is the purpose of the EKS Pod Identity Agent?",
+      "answerText": "It runs on each node and acts as the bridge that provides AWS temporary credentials to Pods through their Kubernetes Service Accounts.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "7fbffc7f-1863-443c-b92a-7f48b012e629",
+      "questionText": "What does the Horizontal Pod Autoscaler (HPA) scale, and what metrics can it use?",
+      "answerText": "HPA scales the number of Pod replicas, not the number of nodes. It can use CPU, memory, and custom metrics.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "da26e8ce-836e-4d03-b5f1-a688511f05e4",
+      "questionText": "What happens when HPA creates additional Pods but the EKS cluster has insufficient node capacity?",
+      "answerText": "The new Pods remain pending until a node autoscaler adds sufficient compute capacity.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "f2930ebc-a77f-45c3-b65e-d6593d528ab7",
+      "questionText": "What is the difference between Cluster Autoscaler and Karpenter?",
+      "answerText": "Cluster Autoscaler generally adds nodes of the same instance type within an Auto Scaling group. Karpenter can launch different instance types and right-sized compute resources based on workload demand.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "43a92973-a292-4292-b900-3300ebb26bc2",
+      "questionText": "What is EKS Auto Mode?",
+      "answerText": "An AWS-managed version of Karpenter that automatically scales EKS compute resources without requiring you to deploy and manage Karpenter yourself.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "499123e0-ff8a-4538-9c70-9ae98bb4ec8a",
+      "questionText": "What are the two layers of autoscaling in EKS, and what handles each?",
+      "answerText": "The Pod layer uses Horizontal Pod Autoscaler (HPA) to scale Pod replicas. The node layer uses Cluster Autoscaler, Karpenter, or EKS Auto Mode to add compute capacity.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "972e5a80-0bf7-41a4-9fd7-8fec67cdceb5",
+      "questionText": "What does the AWS Load Balancer Controller do in EKS?",
+      "answerText": "It automatically creates and manages AWS load balancers for Kubernetes applications. It supports ALBs through Ingress resources and NLBs through Kubernetes Services.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "e08c8c2f-4ec7-4e80-8c2a-735f80d644e8",
+      "questionText": "Which AWS component should you install to automatically expose EKS applications through ALBs or NLBs?",
+      "answerText": "The AWS Load Balancer Controller for EKS.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "e367593e-9767-4d57-8eb2-27d2e6a8a3a8",
+      "questionText": "What is Amazon ECS Anywhere?",
+      "answerText": "A service that allows you to run and manage ECS containers on customer-managed infrastructure, including on-premises servers and virtual machines.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "d374ab2c-5233-4ea0-a854-41cc04c94802",
+      "questionText": "Which two agents must be installed on-premises for ECS Anywhere?",
+      "answerText": "The ECS container agent, which registers with the ECS cluster, and the SSM agent, which registers with AWS Systems Manager.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "8716c567-52d8-42d5-8c2a-ac67e89126a7",
+      "questionText": "Which ECS launch type is used for ECS Anywhere?",
+      "answerText": "External launch type.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "4f5f0d84-7c28-4983-b6cd-e1d723b7c6bd",
+      "questionText": "Does ECS Anywhere require an internet connection to AWS?",
+      "answerText": "Yes. It requires a stable internet connection to the designated AWS Region so the on-premises infrastructure can communicate with the ECS and SSM services.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "77f938aa-23d6-43d6-adae-e2bff98616ed",
+      "questionText": "What are common use cases for ECS Anywhere?",
+      "answerText": "Meeting compliance, regulatory, and latency requirements, and running workloads such as machine learning, video processing, and data processing outside AWS Regions.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "a6152dc4-53e1-489e-a7d8-7f07dba41a1d",
+      "questionText": "What is Amazon EKS Anywhere?",
+      "answerText": "A service that allows you to create and operate Kubernetes clusters on customer-managed infrastructure, such as an on-premises data center.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "32536fc3-4354-4f00-99bb-55bf801506bd",
+      "questionText": "What is Amazon EKS Distro?",
+      "answerText": "Amazon's distribution of Kubernetes, which is also used to run the Amazon EKS service. It allows you to run the same distribution on-premises.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "7451968e-ddf0-4e11-928f-defb4e712874",
+      "questionText": "What tool is used to install an EKS Anywhere cluster on-premises?",
+      "answerText": "The EKS Anywhere installer.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "3db98713-f021-44bc-86bb-793148fdbabc",
+      "questionText": "What is the purpose of the EKS Connector?",
+      "answerText": "It optionally connects an on-premises EKS Anywhere cluster to AWS, allowing Amazon EKS to manage the cluster through the AWS environment.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "a3940f61-7b0a-446b-9a69-04579a4be81d",
+      "questionText": "What is the difference between connected and fully disconnected EKS Anywhere modes?",
+      "answerText": "Connected modes allow the on-premises cluster to communicate with AWS and be managed through the EKS console. Fully disconnected mode operates without an AWS connection and uses open-source tools on-premises for cluster management.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "fc533bd1-4527-439c-8952-ca9000aeab79",
+      "questionText": "What is the key difference between ECS Anywhere and EKS Anywhere regarding AWS connectivity?",
+      "answerText": "ECS Anywhere requires a stable internet connection to AWS. EKS Anywhere can operate fully disconnected from AWS.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "c85e5217-1e93-4371-ba7b-f3f11efec4f1",
+      "questionText": "What are some common AWS service integrations with Lambda?",
+      "answerText": "API Gateway, Kinesis, DynamoDB Streams, S3, IoT, EventBridge, CloudWatch Logs, SNS, Cognito, and SQS.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "fa6d0b07-24d3-40ab-8e36-88a7fbb5fe87",
+      "questionText": "How does a serverless thumbnail creation architecture using Lambda work?",
+      "answerText": "An image uploaded to S3 triggers Lambda, which creates a thumbnail and uploads it to S3. Metadata about the image can also be stored in DynamoDB.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "f89ab0b6-229a-4bdd-b32c-9dcd143c6552",
+      "questionText": "How can you create a serverless CRON job using Lambda?",
+      "answerText": "Use Amazon EventBridge to trigger a Lambda function on a schedule, such as once every hour.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "37b80152-7eee-45d1-b9c6-12e081d72ff2",
+      "questionText": "Which programming languages are commonly supported by AWS Lambda, and how can other languages be supported?",
+      "answerText": "Node.js, Python, Java, C#, .NET Core, PowerShell, and Ruby are supported. Other languages, such as Rust and Golang, can use the Lambda Custom Runtime API.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "c2c17afe-4f58-467a-9dbc-152d09003fbb",
+      "questionText": "When should you prefer ECS or Fargate over Lambda for container workloads?\n__EXAM__",
+      "answerText": "When running general Docker container images and workloads, ECS or Fargate is generally preferred. Lambda container images must implement the Lambda Runtime API.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "e430b810-cb2a-4900-ad18-6d03e3468a1d",
+      "questionText": "What is the maximum execution time for an AWS Lambda function?",
+      "answerText": "15 minutes.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "e5fa8c68-f423-4cdf-9595-89748d042704",
+      "questionText": "What are the maximum Lambda deployment package sizes?",
+      "answerText": "50 MB zipped and 250 MB unzipped, including layers.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "8fc20490-dd64-4886-b27a-2d1482d5fcbf",
+      "questionText": "What are the default Lambda concurrency limit and its purpose?",
+      "answerText": "1,000 concurrent executions by default. It limits how many Lambda executions can run simultaneously. The soft limit can be increased through AWS Service Quotas.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "0d2848af-0491-49a6-ba5e-638c7e66c485",
+      "questionText": "What is reserved concurrency in AWS Lambda?",
+      "answerText": "Reserved concurrency reserves execution capacity for a specific Lambda function while also setting its maximum concurrency limit.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "46d2f9e5-74c0-4a1a-b767-472a7f73f97e",
+      "questionText": "What happens when a Lambda function exceeds its concurrency limit?",
+      "answerText": "Additional invocations are throttled. Requests can be retried, or you can request a concurrency quota increase through AWS Service Quotas.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "80cbfbda-d799-4324-bf55-6ebc2024b42c",
+      "questionText": "Why would you reserve concurrency for individual Lambda functions?",
+      "answerText": "To prevent one heavily used function from consuming all available concurrency and causing other functions, such as API Gateway integrations, to be throttled.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "ce46975f-7b68-4046-a727-4d955f0f4725",
+      "questionText": "What are the three Lambda traffic-shifting deployment strategies supported by CodeDeploy?",
+      "answerText": "Linear (gradually shifts traffic at regular intervals), Canary (shifts a small percentage first, then the remainder), and All-at-once (immediately shifts all traffic).",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "e15096a4-34be-4baf-9eb0-c633e271d6ca",
+      "questionText": "What are pre-traffic and post-traffic hooks used for in Lambda deployments?",
+      "answerText": "They run health checks to validate the new Lambda version before or after traffic is shifted.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "ea7ee0f4-55aa-48bc-9d50-4e54bd05a391",
+      "questionText": "Which AWS services are used to monitor and trace Lambda functions?",
+      "answerText": "CloudWatch Logs and CloudWatch Metrics provide execution logs and performance metrics. AWS X-Ray provides distributed tracing of Lambda invocations.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "8a07bbe4-4074-4eb3-bdf6-272edabe2755",
+      "questionText": "What permissions does a Lambda execution role need for CloudWatch and X-Ray monitoring?",
+      "answerText": "It needs the appropriate permissions to write execution logs to CloudWatch Logs and send tracing data to AWS X-Ray.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "7a742d65-b54c-438b-ac9f-3eba6d49acf8",
+      "questionText": "Can a Lambda function deployed in a public subnet automatically access the internet?",
+      "answerText": "No. Lambda does not automatically receive internet access from being placed in a public subnet.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "24d7f5c4-7c9a-4ea5-abff-ce50eb58466a",
+      "questionText": "How can a Lambda function deployed in a private subnet access the public internet?",
+      "answerText": "Route its traffic through a NAT Gateway or NAT Instance in a public subnet, which then uses an Internet Gateway.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "5c829552-8753-4897-a1d5-ee839331b2c7",
+      "questionText": "How can a Lambda function in a private subnet access DynamoDB without using a NAT Gateway?",
+      "answerText": "Create a VPC endpoint for DynamoDB, allowing the Lambda function to access the service without routing traffic through the public internet.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "f935d54d-ef9d-4e34-9be1-c0f265417fa3",
+      "questionText": "How can you give a Lambda function a fixed public IP address when accessing external APIs?",
+      "answerText": "Deploy Lambda in a private subnet and route its internet traffic through a NAT Gateway with an attached Elastic IP. The external API will see that fixed Elastic IP as the source address.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "f28d57d6-5565-413d-8c4e-b0b8f2cd2d2f",
+      "questionText": "Does Lambda CloudWatch Logs integration work when Lambda is deployed in a private subnet without NAT or an Internet Gateway?",
+      "answerText": "Yes. CloudWatch Logs integration is handled by the Lambda service itself.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "a76aa85d-558d-406b-baab-1694a808e9d7",
+      "questionText": "What is the difference between synchronous and asynchronous Lambda invocation?",
+      "answerText": "Synchronous invocation makes the caller wait for the Lambda response. Asynchronous invocation allows the source service to invoke Lambda without waiting for the result.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "aced875c-0fbb-4f86-9908-2c9a6751ede5",
+      "questionText": "Which services commonly invoke Lambda synchronously?",
+      "answerText": "AWS CLI, AWS SDK, and API Gateway.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "15586ff1-9a7c-4ac7-b838-14e29fe149e3",
+      "questionText": "Which services commonly invoke Lambda asynchronously?",
+      "answerText": "Amazon SNS, Amazon S3, and Amazon EventBridge.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "a8f8a73b-22dc-48a7-b292-a1c3d1806a19",
+      "questionText": "How does error handling differ between synchronous and asynchronous Lambda invocations?",
+      "answerText": "With synchronous invocation, the client handles retries and error handling. With asynchronous invocation, Lambda automatically retries failed executions.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "8f9e0b8b-18b0-4e72-b8d1-495f8f792042",
+      "questionText": "What does idempotency mean in AWS Lambda, and why is it important?",
+      "answerText": "Idempotency means processing the same event multiple times produces the same effective result as processing it once. It is important because asynchronous Lambda invocations can be retried and executed multiple times.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "b4992671-1e5e-46bd-9805-0cca23f5b255",
+      "questionText": "What is a Lambda dead-letter queue (DLQ), and which services can be used for it?",
+      "answerText": "A DLQ captures events that fail asynchronous Lambda processing after retries. It can use Amazon SQS or Amazon SNS.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "7097cdcf-ecca-4dcc-8090-e9de4a68f6c9",
+      "questionText": "What is the difference between S3 → SNS → Lambda and S3 → SNS → SQS → Lambda?",
+      "answerText": "SNS directly invokes Lambda for immediate processing and potentially high concurrency. Adding SQS provides message buffering and batch processing, but can introduce processing delays.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "a4362980-7490-452c-8e81-b64eb65f2b26",
+      "questionText": "Why would you add SQS between SNS and Lambda?",
+      "answerText": "To buffer incoming messages, support batch processing, and retain messages when Lambda cannot successfully process them.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "b2098b8f-5147-4e72-aa78-68cad9a1e3bf",
+      "questionText": "What are AWS Lambda Durable Functions designed to do?",
+      "answerText": "Run multi-step workflows lasting from minutes to months, written as ordinary Lambda code using the Durable Execution SDK.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "1ac7151b-e4ca-4fc9-950d-8db147278861",
+      "questionText": "How are Lambda Durable Functions different from traditional Lambda functions?",
+      "answerText": "They support long-running, multi-step workflows with checkpointing, waits, and callbacks.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "6a2af8b4-30c9-4bc5-832b-8ba176aea8d8",
+      "questionText": "Do Lambda Durable Functions require a separate Step Functions state machine?",
+      "answerText": "No. The workflow is written directly in Lambda function code using the Durable Execution SDK.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "4fcfe917-49a5-4f0e-9975-5204744f0843",
+      "questionText": "What happens when a Lambda Durable Function reaches a wait or callback?",
+      "answerText": "Execution is suspended. When it resumes, the function replays its code but skips steps that have already completed.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "1ecea5ff-7e5d-4ccf-8a44-71e3116839c9",
+      "questionText": "What is checkpointing in Lambda Durable Functions?",
+      "answerText": "Saving the results of completed steps so they are not executed again when the workflow resumes.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "0cc66161-0a7c-4fd4-b5a0-e31507c59817",
+      "questionText": "How long can a Lambda Durable Function workflow run?",
+      "answerText": "Up to one year.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "8e7325de-0473-4543-b266-92ec5da82a85",
+      "questionText": "Are you charged for compute while a Lambda Durable Function is suspended during a wait or callback?",
+      "answerText": "No. Billing is for the compute used during active execution.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "ddfa7c0f-2526-4224-82fa-433624d2a7ca",
+      "questionText": "What is the main development advantage of Lambda Durable Functions?",
+      "answerText": "The workflow and business logic can be kept in one codebase, making development and unit testing easier.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "22fb76ac-0807-465c-a422-746704608021",
+      "questionText": "What is the primary difference between Step Functions and Lambda Durable Functions?",
+      "answerText": "Step Functions use a visual, declarative state machine. Lambda Durable Functions use a code-first workflow written inside the Lambda function.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "febab131-176e-41c8-9966-ba1ca8ab8666",
+      "questionText": "How do Step Functions and Lambda Durable Functions differ in their AWS service integrations?",
+      "answerText": "Step Functions have over 200 built-in integrations. Lambda Durable Functions require developers to add integrations themselves using SDK calls.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "0891919b-57da-481a-a557-4489c0f53744",
+      "questionText": "Which provides more execution visibility: Step Functions or Lambda Durable Functions?",
+      "answerText": "Step Functions provide execution history and easier auditing. Lambda Durable Functions provide checkpoints and logs.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "0ce6442a-d436-4aae-b8b5-d8e8dc4e46fe",
+      "questionText": "When should you choose Step Functions over Lambda Durable Functions?",
+      "answerText": "When orchestrating many AWS services and teams.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "87d71560-7db8-4e63-b283-b661d7a4b94c",
+      "questionText": "When should you choose Lambda Durable Functions over Step Functions?",
+      "answerText": "When the workflow is developer-centric and the business logic is best kept together in one codebase.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "78df4836-6ed7-4082-a80e-a81dd3e78b95",
+      "questionText": "When might you choose Step Functions Express instead of Step Functions Standard?",
+      "answerText": "For high-volume, short-duration event processing, up to five minutes.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "2228dd47-dbaf-41d9-bb80-18cf895d5a6a",
+      "questionText": "What is a Lambda cold start?",
+      "answerText": "When a new execution environment is created and initialized, including loading the code, running code outside the handler, and loading dependencies or SDKs.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "088b31b8-5d58-4d20-8160-ec2b41dfb8cf",
+      "questionText": "Why can a Lambda cold start increase latency?",
+      "answerText": "The first request handled by a new execution environment must wait for initialization to finish.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "c297a3e8-62e6-4695-9a1a-ca25c110f2ed",
+      "questionText": "What does Provisioned Concurrency do?",
+      "answerText": "Allocates and initializes Lambda execution environments before the function is invoked, reducing cold-start latency.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "5d6891f9-7e8d-4978-ac39-c939f085d2c1",
+      "questionText": "Where can Provisioned Concurrency be configured?",
+      "answerText": "On a Lambda function version or alias.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "72db73ca-adcc-46eb-9317-e95eefeb50f8",
+      "questionText": "How can Provisioned Concurrency be managed automatically?",
+      "answerText": "Using Application Auto Scaling with target tracking or scheduled scaling.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "bccfc3a2-34f2-4168-b939-8c6e878098af",
+      "questionText": "Is Provisioned Concurrency a maximum concurrency limit?",
+      "answerText": "No. Traffic exceeding the provisioned amount can use additional on-demand concurrency, but those additional executions may experience cold starts.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "839a14de-c89e-4919-93c6-5b38126ab772",
+      "questionText": "What are the four types of AWS load balancers, what is the purpose of each, and what target groups do they support?",
+      "answerText": "1. Classic Load Balancer (CLB): Older-generation load balancer supporting HTTP, HTTPS, TCP, and SSL. Routes traffic to EC2 instances.\n\n2. Application Load Balancer (ALB): Layer 7 load balancer for HTTP/HTTPS, supporting application-level routing, redirects, and WebSockets. Targets: EC2 instances, ECS tasks, Lambda functions, and private IP addresses.\n\n3. Network Load Balancer (NLB): Layer 4 load balancer designed for high performance and TCP, TLS, and UDP traffic. Targets: EC2 instances, IP addresses (including on-premises servers), and Application Load Balancers.\n\n4. Gateway Load Balancer (GWLB): Layer 3 load balancer for distributing traffic through third-party network virtual appliances such as firewalls and intrusion detection systems. Targets: EC2 instances and private IP addresses.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "8b006c69-b9e6-4600-a07d-fe23d3f0fe85",
+      "questionText": "What are the main differences between ALB, NLB, and GWLB?",
+      "answerText": "ALB operates at Layer 7 for HTTP/HTTPS routing. NLB operates at Layer 4 for TCP/UDP traffic. GWLB operates at Layer 3 for IP traffic inspection.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "1df4fd66-0e70-4c3b-bfa1-de1f4f966456",
+      "questionText": "What target types can an Application Load Balancer use?",
+      "answerText": "EC2 instances, ECS tasks, Lambda functions, and private IP addresses.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "879c0f34-2143-4546-a71d-886a5b057db3",
+      "questionText": "What is the purpose of an NLB forwarding traffic to an ALB?",
+      "answerText": "To combine NLB static IP addresses with ALB Layer 7 routing capabilities.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "f9289e7f-53ed-4d3d-b95c-d42840380944",
+      "questionText": "What is the purpose of a Gateway Load Balancer?",
+      "answerText": "To distribute traffic across third-party virtual appliances for firewalling, intrusion detection, and deep packet inspection.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "0ba45c44-c389-43cd-a542-b6e863832517",
+      "questionText": "__EXAM__ Why is ALB preferred over CLB when multiple SSL certificates are required?",
+      "answerText": "ALB supports SNI, allowing multiple SSL certificates. CLB supports only one certificate.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "be06df15-b0f1-4e89-a562-ee45bf671cc5",
+      "questionText": "__EXAM__ How does two-way SSL authentication work with a Classic Load Balancer?",
+      "answerText": "Using TCP-to-TCP traffic, SSL authentication occurs at the EC2 instance rather than the load balancer.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "b2847984-af35-4773-8faa-fb011d04aecf",
+      "questionText": "__EXAM__ When should a Network Load Balancer be used instead of an ALB?",
+      "answerText": "When very high performance, low latency, TCP/UDP support, or static IP addresses are required.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "2669b710-8c38-4072-8cfc-e4b96040b6d7",
+      "questionText": "__EXAM__ What is the difference between regional and zonal NLB DNS names?",
+      "answerText": "Regional DNS resolves to all enabled AZ node IPs. Zonal DNS resolves to one specific AZ node IP.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "670f8059-0ade-49f4-87c8-a3fc26556cf4",
+      "questionText": "__EXAM__ Why would an application use zonal NLB DNS names?",
+      "answerText": "To direct traffic to the NLB node in the same AZ, reducing cross-AZ latency and data transfer costs.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "bc43129e-016d-4bd4-b81f-87ffaeb709b2",
+      "questionText": "__EXAM__ What application logic is needed to use zonal NLB DNS names?",
+      "answerText": "The application must identify its Availability Zone and resolve the corresponding zonal DNS name.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "e318ad0d-962c-43d2-9270-96f855878940",
+      "questionText": "__EXAM__ Which protocol and port does Gateway Load Balancer use?",
+      "answerText": "GENEVE protocol on port 6081.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "03f073cf-9d64-465e-a1f2-6895ebb82f77",
+      "questionText": "__EXAM__ What are the two primary functions of a Gateway Load Balancer?",
+      "answerText": "It acts as a transparent network gateway and distributes traffic across virtual appliances.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "bf3fc75d-7143-40bd-88c8-6c3f5ba3491d",
+      "questionText": "__EXAM__ Which target types can Gateway Load Balancer use?",
+      "answerText": "EC2 instances and private IP addresses.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "832f2095-992c-4594-99c3-719e79d4ab59",
+      "questionText": "What is cross-zone load balancing, and how does traffic distribution differ when it is enabled versus disabled?",
+      "answerText": "Enabled: each load balancer node distributes traffic across all registered instances in every AZ. Disabled: each node distributes traffic only to instances in its own AZ. Unequal instance counts can therefore cause uneven traffic distribution.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "99c6c1de-8397-4623-856f-bf93370a31de",
+      "questionText": "How do CLB, ALB, NLB, and GWLB handle cross-zone load balancing by default, and what are the associated inter-AZ data charges?",
+      "answerText": "- CLB: disabled, no additional inter-AZ charges when enabled. \n- ALB: always enabled, no additional charges. \n- NLB and GWLB: disabled by default, charges apply when enabled.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "c74584d8-13f3-4d78-a9c9-f6eb4bdddc63",
+      "questionText": "What are sticky sessions, how do they work, and what are their benefits and disadvantages?",
+      "answerText": "They maintain client-to-backend affinity using cookies with expiration dates. They preserve locally stored session data, such as login information, but can create uneven backend traffic. Supported by CLB and ALB.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "2ebb607b-1e3c-4ae1-bec1-13f6c06105ae",
+      "questionText": "How can an ALB authenticate users before forwarding requests, and what options exist for handling unauthenticated users?",
+      "answerText": "Use an HTTPS listener with authenticate-oidc or authenticate-cognito. Unauthenticated users can be authenticated (default), denied, or allowed.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "0336fabf-0c21-4071-81de-c99d87eceedc",
+      "questionText": "How can ALB, Cognito, and IAM Identity Center work together to authenticate and authorize access to an ECS application?",
+      "answerText": "Cognito integrates with IAM Identity Center through SAML 2.0 federation. User groups can be passed as attributes, allowing authentication and authorization before requests reach the ECS backend.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "5156091c-eab6-488d-995a-3ae27a94cc34",
+      "questionText": "What are the three types of APIs supported by API Gateway, and how do HTTP APIs differ from REST APIs at a high level?",
+      "answerText": "REST, HTTP, and WebSocket APIs. HTTP APIs are simpler, lower-latency, and cheaper, but offer fewer features than REST APIs.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "b8e198c7-4052-40df-9302-a05593301ff3",
+      "questionText": "What integrations and authorization mechanisms does HTTP API support, and what important REST API features does it lack?",
+      "answerText": "Lambda proxy, HTTP proxy, and private integrations; OIDC and OAuth 2.0 authorization. It lacks data mapping, usage plans, API keys, and resource policies.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "1585dd0c-56f7-4dc0-91dd-38efdb560a16",
+      "questionText": "Why would you choose an HTTP API instead of a REST API, and what trade-offs should you consider?\n\n__EXAM__",
+      "answerText": "Choose HTTP API for lower cost, lower latency, and simpler proxy-based integrations. Choose REST API when you need features such as data mapping, resource policies, API keys, or usage plans.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "235e6f6a-8bae-4ab7-9993-876731b6db89",
+      "questionText": "What are the main capabilities API Gateway adds when exposing an API, beyond simply forwarding requests to a backend?",
+      "answerText": "It provides API versioning, authorization, API keys and usage plans, throttling, scaling, request/response transformations, OpenAPI support, and CORS.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "96c76332-193d-4f84-bda8-b886ccf56e36",
+      "questionText": "How do API Gateway stages and Lambda aliases work together to support deployment and rollback?",
+      "answerText": "Stages such as dev, test, and prod represent API deployments. A stage can point to a Lambda alias, and the alias can point to a function version. API deployment history allows rollback to an earlier deployment.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "e6a82c42-93cd-4019-a971-66a22f742d0f",
+      "questionText": "What are the three API Gateway endpoint types, and when would each be appropriate?",
+      "answerText": "Edge-Optimized routes through CloudFront edge locations for global clients; Regional serves clients in the same Region and can be combined with CloudFront; Private is accessible within a VPC using an ENI and resource policy.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "99c3b836-fdf2-4b8d-b78e-c9cdd0987498",
+      "questionText": "How does API Gateway caching reduce backend traffic, and what control do administrators and clients have over the cache?",
+      "answerText": "API Gateway returns cached responses instead of calling the backend. The default TTL is 300 seconds. Administrators can flush the cache, while authorized clients can request invalidation using Cache-Control: max-age=0.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "eb730be1-283c-4d8f-8193-eea985eee1f5",
+      "questionText": "How do API Gateway's 4xx and 5xx errors help identify whether a failure is client-side or backend-side?",
+      "answerText": "4xx indicates a client-side issue, such as a bad request, access denial, or throttling. 5xx indicates a server-side or integration issue, such as bad Lambda output, an unavailable backend, or a timeout.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "1d3bf244-5df6-464a-a5be-3ed8da02896f",
+      "questionText": "__EXAM__ Why expose an AWS service API through API Gateway, and what are two examples of this integration?",
+      "answerText": "It provides a controlled API layer with features such as authentication and rate control. Examples include starting a Step Functions workflow and posting a message to SQS.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "4b7fab1f-b8d5-4595-933c-21ab02332320",
+      "questionText": "__EXAM__ Why is a Lambda-generated S3 pre-signed URL a better architecture for large uploads than proxying S3 PutObject through API Gateway?",
+      "answerText": "API Gateway has a 10 MB payload limit. Lambda can generate a pre-signed URL so the client uploads directly to S3, avoiding that limit and supporting much larger files.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "62c62616-f8b3-46af-bbc7-fdeab4d429e1",
+      "questionText": "__EXAM__ What solution architecture considerations determine whether API Gateway is appropriate for a request?",
+      "answerText": "Consider its 29-second request timeout and 10 MB payload limit. Long-running requests or large uploads may need an alternative architecture, such as using Lambda to generate an S3 pre-signed URL.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "5f91dc3b-611f-417b-9621-155188d21a54",
+      "questionText": "API-G Timeout? \nAPI-G Max payload?\nLambda Timeout?",
+      "answerText": "API-G timeout is 29 seconds\n\nAPI-G Max payload - 10MB\n\nLambda timeout is 3 seconds default up to 15 minutes (according to AI)",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "23e5e6a6-38c4-461f-8311-d840ef23b2ca",
+      "questionText": "Why would you add API-G to an Application Load Balancer.",
+      "answerText": "This would provide a layer that as rate limiting, caching, user auth, API keys, etc.\n\nYou may want to offer an end point to send SQS message.. API-G transformation -> SQS",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "f732b4d8-7a73-4be7-8488-ae977ce41023",
+      "questionText": "How do invalidate cache?",
+      "answerText": "header `Cache-Control: max-age: 0` (requires proper IAM auth)",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "64b8d573-d368-4c8e-954d-a23a951b07ce",
+      "questionText": "How do API Gateway usage plans and API keys work together to manage customer access, and how do throttling and quotas differ?",
+      "answerText": "Usage plans define access to deployed API stages and methods. API keys identify individual clients and allow usage to be measured. Throttling limits the request rate, while quotas limit the total number of requests within a specified period.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "eca1a3e9-6e0b-416c-b162-620436c939d0",
+      "questionText": "What happens when API Gateway returns a 429 Too Many Requests error, and how should the client handle it?",
+      "answerText": "A request limit has been exceeded. The client should implement a retry mechanism with exponential backoff, progressively increasing the delay between retries to reduce pressure on the API.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "c0b3f5f6-aae2-4cf2-b286-c1868ff56964",
+      "questionText": "How do WebSocket APIs support real-time applications, and how would API Gateway, Lambda and DynamoDB work together in a chat application?",
+      "answerText": "WebSocket APIs provide persistent, two-way communication. Lambda handles connections, messages and disconnections, while DynamoDB can store connection IDs and messages. Backend services use the @connections endpoint to push messages to specific connected clients.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "bd8dda31-2081-412d-bad3-a4eaf618b936",
+      "questionText": "How can an application privately access an API Gateway API, and what are the two levels of access control?",
+      "answerText": "An application accesses the private API through a VPC interface endpoint. A VPC endpoint policy controls access through the endpoint, while an API Gateway resource policy controls access to the API using conditions such as aws:SourceVpc and aws:SourceVpce.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "33f1c35e-ab09-4227-8f76-39143f8465bc",
+      "questionText": "__EXAM__ How does the strangler fig pattern use API Gateway to modernize a legacy backend without breaking existing clients?",
+      "answerText": "API Gateway provides a consistent front end while individual routes are gradually migrated to modern services such as Lambda or ECS. Legacy routes continue operating, and payload transformations can bridge incompatible formats. Once all routes are migrated, the legacy backend can be retired.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "0aeece79-c031-4bf5-b3b1-96c4df544788",
+      "questionText": "What is the Strangler Fig pattern",
+      "answerText": "The **Strangler Fig pattern** is a gradual migration strategy for replacing a legacy application without rewriting the entire system at once. You incrementally move functionality into a new application or microservices while the legacy system continues operating.\n\nIn AWS, **API Gateway** can act as the routing layer. Initially, requests go to the legacy application. As individual features are migrated, API Gateway routes the corresponding requests to the new services (such as Lambda functions), while unmigrated requests continue going to the legacy application. Eventually, the legacy system can be retired. The primary benefit is reducing migration risk and avoiding a disruptive, all-at-once replacement.\n\n> If I have a legacy app..  I could introduce API-G that is mostly passive.  Over time as I have more features built for the new app, I can migrate one path/route at a time",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "fa6d81e0-ead3-40f6-aef0-b465ae2617f0",
+      "questionText": "What is AWS AppSync, how does GraphQL work, and what types of data sources can AppSync combine?",
+      "answerText": "AppSync is a managed GraphQL service that lets applications request exactly the data they need. It can combine data from DynamoDB, Aurora, OpenSearch, Lambda and HTTP APIs.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "453a74be-1a37-4dbd-aaa5-2556c8705540",
+      "questionText": "How do GraphQL subscriptions provide real-time updates to multiple clients through AppSync?",
+      "answerText": "Clients subscribe to events through GraphQL. When a backend mutation changes data, AppSync processes it through a resolver and automatically pushes updates to subscribers over WebSockets.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "41dc25dc-8bbf-4dfd-99b1-16ec014459b9",
+      "questionText": "What is the difference between AppSync subscriptions and API Gateway WebSocket APIs regarding connection management?",
+      "answerText": "AppSync automatically manages WebSocket connections through GraphQL subscriptions. API Gateway WebSocket APIs require developers to manage connection IDs and implement the backend messaging mechanism.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "14a0cce1-b20b-410c-97ce-b30c0fb4d74f",
+      "questionText": "How do GraphQL schemas, resolvers and data sources work together within AppSync?",
+      "answerText": "Schemas define available data types and operations. Resolvers determine how operations interact with data sources such as DynamoDB, Aurora, OpenSearch, Lambda and HTTP endpoints.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "513f888d-bc4f-4c86-a497-951987f74f65",
+      "questionText": "__EXAM__ When should you choose AWS AppSync in an AWS architecture or exam scenario?",
+      "answerText": "Choose AppSync when an application requires __GraphQL__ APIs, precise data queries, integration across multiple data sources, or real-time client updates through GraphQL subscriptions.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "6531db27-f093-42dd-9f05-be31e42c403c",
+      "questionText": "What are the four DNS record types covered in the lecture, and what is the purpose of each?",
+      "answerText": "A maps hostnames to IPv4 addresses. AAAA maps hostnames to IPv6 addresses. CNAME maps one hostname to another. NS identifies the name servers for a hosted zone.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "a33673dd-7174-4d1f-9c77-4cff62d27f4f",
+      "questionText": "How do CNAME and alias records differ, and how would you map a root domain to an AWS load balancer?",
+      "answerText": "CNAME maps one hostname to another but cannot be used at the zone apex. An alias supports root and non-root domains and can point to a supported AWS resource such as an Elastic Load Balancer.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "c4ba1675-84b9-433e-81af-9de85345f6a5",
+      "questionText": "How does choosing a high or low TTL affect DNS traffic, costs and the propagation of record changes?",
+      "answerText": "A high TTL reduces DNS queries but keeps outdated records cached longer. A low TTL allows changes to reach clients sooner but increases DNS queries and potential costs.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "d2e94b97-96f0-4f64-a7f1-4f33828c24a6",
+      "questionText": "How do simple, weighted, latency-based and failover routing policies differ in purpose?\n\n__geolocation__",
+      "answerText": "Simple returns values for a resource. Weighted distributes traffic by assigned proportions. Latency-based selects the lowest-latency region. Failover switches from a primary to a secondary resource when the primary fails.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "6a8015fe-2afa-4f3e-8d65-92d564c985d3",
+      "questionText": "How do geolocation, geoproximity, Multi-Value Answer and IP-based routing differ in how they select resources?",
+      "answerText": "Geolocation uses the user's location. Geoproximity uses geographic proximity and bias. Multi-Value Answer returns up to eight healthy records. IP-based routing uses client CIDR blocks.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "f86bac0d-32d6-4165-ab00-93d844a1941c",
+      "questionText": "__EXAM__ Which DNS record types did the instructor identify as necessary to know for the Solutions Architect Professional exam?",
+      "answerText": "A, AAAA, CNAME and NS. The instructor specifically identifies these four record types as the exam focus.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "0c228190-4183-4abb-8706-d121ff6158c6",
+      "questionText": "What is a Route 53 hosted zone, and what are the differences between public and private hosted zones?",
+      "answerText": "A hosted zone is a container of DNS records used to route traffic for a domain and its subdomains.\n\n- Public hosted zone: Allows internet clients to resolve public DNS records.\n- Private hosted zone: Allows associated VPCs to resolve private DNS records, such as the private IP addresses of EC2 instances and internal databases.\n\nPrivate hosted zones can also be associated with VPCs in other AWS accounts.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "27e18345-32a6-4960-9f1d-f1a18cb78ed1",
+      "questionText": "Which two VPC settings must be enabled when using a Route 53 private hosted zone?",
+      "answerText": "- enableDnsHostnames\n- enableDnsSupport",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "63d71893-d190-43bb-8729-d86903b6d401",
+      "questionText": "What is DNSSEC, what does it protect against, and which Route 53 hosted zones support DNSSEC signing?",
+      "answerText": "DNSSEC (DNS Security Extensions) verifies the integrity and origin of DNS data, helping protect against DNS-related man-in-the-middle attacks.\n\nRoute 53 supports DNSSEC signing for public hosted zones only.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "87031c58-5ccf-4ccf-bd49-3cdd118ccd6e",
+      "questionText": "How can you use Route 53 as your DNS provider if your domain is registered with a third-party registrar?",
+      "answerText": "Create a public hosted zone in Route 53 and update the domain's NS records at the third-party registrar to point to the Route 53 name servers.\n\nThe domain can remain registered with the third-party registrar.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "9d3ead6a-2955-4081-9a6a-90769e73cdd0",
+      "questionText": "What is the difference between public DNS query logging and Route 53 Resolver query logging, and where can each send logs?",
+      "answerText": "- Public DNS query logging: Logs internet queries against public hosted zones and sends them to CloudWatch Logs in us-east-1.\n- Resolver query logging: Logs queries originating from VPCs and resolver endpoints. Logs can be sent to CloudWatch Logs, Amazon S3 or Amazon Data Firehose.\n\nResolver query logging configurations can be shared with other accounts using AWS RAM.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "ddc0a2ec-3121-4b06-bc5a-7dfd5255d38d",
+      "questionText": "What are the three types of Route 53 health checks, and what does each monitor?",
+      "answerText": "- Endpoint health checks: Monitor the health of an application, server or endpoint.\n- Calculated health checks: Monitor the status of other health checks.\n- CloudWatch alarm health checks: Monitor CloudWatch alarms, allowing health to be determined using metrics and thresholds, including for private resources.\n\nAll three types publish CloudWatch metrics.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "cbbd41d0-db39-43d0-85ec-a1d30b2e2e38",
+      "questionText": "__EXAM__ What is split-view DNS (split-horizon DNS), and how can Route 53 return different IP addresses for the same domain name to internal and external clients?",
+      "answerText": "Create a public hosted zone and a private hosted zone with the same domain name, such as example.com, but configure different record values.\n\nFor example:\n- An external client querying app.example.com receives the public IP address from the public hosted zone.\n- An internal client in an associated VPC querying app.example.com receives the private IP address from the private hosted zone.\n\nA record that exists only in the private hosted zone cannot be resolved by an internet client.\n\nThis allows internal and external users to access different applications, content or authentication mechanisms using the same domain name.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "f71ae857-e70d-467c-8b72-f297403885f8",
+      "questionText": "What are the three types of Route 53 health checks, and what does each monitor?",
+      "answerText": "- Endpoint health checks: Monitor public applications, servers or AWS resources.\n- Calculated health checks: Monitor the results of other health checks.\n- CloudWatch alarm health checks: Monitor CloudWatch alarms, allowing health checks for private resources.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "fb3fafd7-ac1d-404c-a42c-7b624f49c331",
+      "questionText": "How do Route 53 endpoint health checks determine whether a public endpoint is healthy?",
+      "answerText": "- Approximately 15 health checkers distributed around the world send requests to the endpoint.\n- If more than 18% of the health checkers report that the endpoint is healthy, Route 53 considers it healthy.\n- HTTP and HTTPS health checks require a 2xx or 3xx response.\n- Route 53 can also check the first 5,120 bytes of a text-based response for specific text.\n- The endpoint must allow incoming requests from the Route 53 health checkers' IP address ranges.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "f0d224f6-22a8-4cd1-baa9-659bf06b5231",
+      "questionText": "What protocols and intervals are supported by Route 53 endpoint health checks?",
+      "answerText": "Supported protocols:\n- HTTP\n- HTTPS\n- TCP\n\nSupported intervals:\n- 30 seconds: Regular health check.\n- 10 seconds: Fast health check, at a higher cost.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "d7b1af57-8e10-40ae-9527-28df856b2e12",
+      "questionText": "What is a Route 53 calculated health check, and how does it determine the health of multiple resources?",
+      "answerText": "A calculated health check combines the results of multiple child health checks into a single parent health check.\n\n- It can monitor up to 255 child health checks.\n- Conditions can include AND, OR and NOT.\n- You can specify how many child health checks must pass for the parent to be healthy.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "8bc88f90-4e94-4da7-b6de-1693478188b4",
+      "questionText": "How can Route 53 monitor the health of a private resource that its public health checkers cannot directly access?",
+      "answerText": "Use a CloudWatch alarm health check:\n\n1. Monitor the private resource using a CloudWatch metric.\n2. Create a CloudWatch alarm based on the metric.\n3. Configure a Route 53 health check to monitor the alarm.\n4. When the alarm enters the ALARM state, the Route 53 health check becomes unhealthy in the configuration described.\n\nThis allows Route 53 to monitor private resources without directly accessing their private endpoints.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "1ab319d0-c0c5-49ea-b1f9-8c050ee832b1",
+      "questionText": "What is the difference between Route 53 ARC zonal shift and zonal autoshift?",
+      "answerText": "- Zonal shift: You initiate the movement of traffic away from an impaired Availability Zone to healthy AZs within the same Region.\n- Zonal autoshift: AWS automatically shifts traffic away from an impaired AZ.\n\nBoth operate within a Region.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "1fa682d0-4ea9-4c41-b565-c503bb15e580",
+      "questionText": "What is ARC routing control, and how does it support a multi-Region disaster recovery setup?",
+      "answerText": "Routing control provides on-off switches that allow you to control DNS failover between Regions.\n\nFor example, if Region A is active and Region B is on standby, you can change the routing control switch to direct users to Region B through Route 53.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "339e5970-07cf-48e8-aaa4-53ac282ba249",
+      "questionText": "How do Route 53, Global Accelerator and ARC routing control differ in how they fail traffic over to a healthy Region?",
+      "answerText": "- Route 53: Automatically changes DNS answers based on health checks. DNS TTL and caching can delay the transition.\n- Global Accelerator: Automatically reroutes traffic based on endpoint health at the edge, using the same anycast IP addresses without changing DNS.\n- ARC routing control: You initiate the Region switch using an on-off switch. Route 53 then changes the DNS answer, so DNS caching and TTL still apply.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "1729e806-d47d-4386-a655-c6818fa97fba",
+      "questionText": "When should you choose Route 53, Global Accelerator or ARC for failover and disaster recovery?",
+      "answerText": "- Route 53: When you need simple, automatic DNS failover.\n- Global Accelerator: When you need fast failover, static IP addresses and the AWS network.\n- ARC: When you need reliable Region switching and more comprehensive disaster recovery plans.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "c0e7d279-a09c-4597-8f96-c3ba2fe39857",
+      "questionText": "What is hybrid DNS in AWS, and when is it needed?",
+      "answerText": "Hybrid DNS allows DNS queries to be resolved between an AWS VPC and external private networks, such as on-premises networks or other connected VPCs.\n\nIt is needed when resources in AWS must resolve private DNS names managed outside AWS, or external systems must resolve AWS private DNS names.\n\nConnectivity can be provided through AWS Direct Connect or AWS VPN.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "499705bc-7665-4917-acbc-1f8e6b1663ec",
+      "questionText": "What is the difference between a Route 53 Resolver inbound endpoint and an outbound endpoint?",
+      "answerText": "- Inbound endpoint: Allows external DNS resolvers, such as on-premises DNS servers, to forward DNS queries into the Route 53 Resolver to resolve AWS private DNS records.\n- Outbound endpoint: Allows the Route 53 Resolver to forward DNS queries to external DNS resolvers, such as on-premises DNS servers, using resolver rules.\n\nInbound is on-premises to AWS; outbound is AWS to on-premises.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "dd2d8513-757f-4d1b-ae5f-acd69ccedfdd",
+      "questionText": "How does an inbound endpoint allow an on-premises server to resolve an EC2 instance's private DNS name?",
+      "answerText": "1. The on-premises server queries its local DNS resolver for an AWS private DNS name.\n2. The on-premises resolver has a conditional forwarding rule for the AWS private domain.\n3. It forwards the query to the private IP addresses of the Route 53 inbound endpoint.\n4. The inbound endpoint passes the query to the Route 53 Resolver.\n5. The Route 53 Resolver obtains the record from the private hosted zone.\n6. The answer is returned to the on-premises server.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "89be84d5-8c8f-4095-b0ac-9ca016ac0535",
+      "questionText": "How does an outbound endpoint allow an EC2 instance to resolve an on-premises private DNS name?",
+      "answerText": "1. The EC2 instance sends a DNS query to the Route 53 Resolver.\n2. The resolver matches the query against a forwarding rule.\n3. The query is sent through the outbound endpoint.\n4. The outbound endpoint forwards it to the target IP address of the on-premises DNS resolver.\n5. The on-premises DNS resolver returns the DNS record.\n6. The response is returned to the EC2 instance.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "f71fbf19-2080-4802-9d82-677b4ba5090a",
+      "questionText": "What are the three types of Route 53 Resolver rules, and what does each do?",
+      "answerText": "- Forwarding rules: Conditionally forward DNS queries for specified domains to target DNS resolver IP addresses.\n- System rules: Override forwarding rules and define different resolution behavior for a domain or subdomain.\n- Auto-defined system rules: Automatically handle domains that Route 53 knows how to resolve internally, such as `ec2.internal` and private hosted zone domains.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "62cdd86b-2cca-41e4-8ed9-13b57b7df40f",
+      "questionText": "How does Route 53 Resolver choose which rule to apply when multiple resolver rules match a DNS query?",
+      "answerText": "It chooses the most specific matching rule.\n\nFor example, a rule for `acme.example.com` takes precedence over a broader rule for `example.com`.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "aa0f5fac-c735-4346-8a5f-d4aed0f3b54a",
+      "questionText": "How can Route 53 Resolver rules be shared across multiple AWS accounts?",
+      "answerText": "Use AWS Resource Access Manager (AWS RAM).\n\nA dedicated account can centrally manage resolver rules and share them with other accounts, allowing their VPCs to use the shared rules to forward DNS queries to the configured target IP addresses.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "7470e963-7a72-41fc-85f4-3ed72b5b9749",
+      "questionText": "What is Route 53 Resolver DNS Firewall, and how does it help protect against DNS exfiltration?",
+      "answerText": "Route 53 Resolver DNS Firewall filters outbound DNS queries passing through the Route 53 Resolver.\n\nIt can block malicious domains or allow only trusted domains.\n\nIt helps prevent DNS exfiltration by blocking DNS queries that a compromised application might use to send data to a malicious external domain.\n\nRules can be managed through AWS Firewall Manager, and logs can be sent to CloudWatch Logs or Route 53 Resolver Query Logs.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "7699ea43-6871-4a33-98fc-13862ea66c5a",
+      "questionText": "__EXAM__ How would you design hybrid DNS resolution so that on-premises systems can resolve AWS private hosted zone records and AWS resources can resolve on-premises private DNS records?",
+      "answerText": "Use both Route 53 Resolver inbound and outbound endpoints.\n\n**On-premises to AWS:**\n- Create an inbound endpoint in the AWS VPC.\n- Configure the on-premises DNS resolver with a conditional forwarding rule for the AWS private domain.\n- Forward queries to the inbound endpoint's private IP addresses.\n- Route 53 Resolver resolves the records from the AWS private hosted zone.\n\n**AWS to on-premises:**\n- Create an outbound endpoint in the AWS VPC.\n- Create a forwarding rule for the on-premises private domain.\n- Configure the target IP addresses as the on-premises DNS resolver addresses.\n- Associate the resolver rule with the appropriate VPCs.\n\nConnect the networks using Direct Connect or AWS VPN. Deploy endpoint network interfaces across two Availability Zones for high availability.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "b9e9f95c-7911-42d0-a64c-e53ad0c2e127",
+      "questionText": "__EXAM__ How would you centrally manage DNS forwarding rules for multiple AWS accounts and VPCs?",
+      "answerText": "Create and manage the Route 53 Resolver rules in a dedicated AWS account, then share them with other accounts using AWS Resource Access Manager (AWS RAM).\n\nThe other accounts can use the shared rules from their VPCs to forward DNS queries to the configured target IP addresses.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "b5627c23-5e5e-4c28-ab6c-1cca0cb12fc0",
+      "questionText": "__EXAM__ How can you prevent resources in an AWS VPC from resolving malicious domains or using DNS queries to exfiltrate data?",
+      "answerText": "Use Route 53 Resolver DNS Firewall.\n\nConfigure rules to block malicious domains or allow only trusted domains. DNS Firewall filters outbound DNS queries through the Route 53 Resolver and can help prevent compromised applications from sending data to malicious domains through DNS.\n\nIt can be managed through AWS Firewall Manager, with logs sent to CloudWatch Logs or Route 53 Resolver Query Logs.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "0d4711b9-2538-461b-8628-4f0523dfa84f",
+      "questionText": "What is AWS Global Accelerator, and how does it route traffic from global clients to an application?",
+      "answerText": "AWS Global Accelerator improves application performance by using the AWS global network.\n\n1. It provides two static Anycast IP addresses.\n2. Clients connect to one of these IP addresses.\n3. Anycast routing directs traffic to a nearby AWS edge location.\n4. Traffic travels through the private AWS global network.\n5. It reaches the application endpoint in the destination Region.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "94ffb6f7-a7bd-4347-9cec-20616a7a36be",
+      "questionText": "Which endpoint types does AWS Global Accelerator support, and does it preserve the client's IP address?",
+      "answerText": "Supported endpoint types:\n- Elastic IP addresses.\n- EC2 instances.\n- Application Load Balancers (ALB).\n- Network Load Balancers (NLB).\n\nALB and NLB endpoints can be public or private.\n\nGlobal Accelerator supports client IP address preservation, except for Elastic IP endpoints.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "ecb712ef-4433-4d58-8494-c6bf5e471fc3",
+      "questionText": "What are the performance, availability and security benefits of AWS Global Accelerator?",
+      "answerText": "**Performance:**\n- Uses the AWS global network.\n- Routes traffic through nearby edge locations.\n- Provides low-latency routing.\n\n**Availability:**\n- Monitors endpoint health.\n- Automatically fails over to healthy endpoints.\n- The instructor states that failover can happen in less than one minute.\n- Does not require DNS changes or waiting for TTL expiration.\n\n**Security:**\n- Uses two static Anycast IP addresses that can be allowed in firewalls.\n- Integrates with AWS Shield for DDoS protection.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "9bba6c83-1217-474c-a2ae-c2f693b3013b",
+      "questionText": "What is the difference between traffic dials and endpoint weights in AWS Global Accelerator?",
+      "answerText": "- Traffic dials: Control the percentage of traffic directed to an endpoint group in a particular Region.\n- Endpoint weights: Control the relative distribution of traffic among individual endpoints within an endpoint group.\n\nTraffic dials control Regional distribution; endpoint weights control distribution within a Region.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "dea0f7d0-30e0-4027-8746-0d9130c138e3",
+      "questionText": "How can AWS Global Accelerator support blue-green deployments, canary deployments and Regional migrations?",
+      "answerText": "Use traffic dials and endpoint weights.\n\n- Blue-green deployments: Assign different weights to blue and green endpoints.\n- Canary deployments: Send a smaller percentage of traffic to a new endpoint using weights.\n- Regional migrations: Adjust traffic dials to move traffic from one Region to another.\n- Regional failover: Set an impaired Region's traffic dial to 0% and direct traffic to a healthy Region.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "74298e17-5dcc-4ae5-8e3c-8eaeb29e85d0",
+      "questionText": "__EXAM__ What is the difference between Amazon CloudFront and AWS Global Accelerator, and when should you choose each service?",
+      "answerText": "**Amazon CloudFront:**\n- A content delivery network (CDN).\n- Caches and delivers content from edge locations.\n- Suitable for static content such as images and videos, and dynamic content such as APIs and websites.\n\n**AWS Global Accelerator:**\n- Routes application traffic through the AWS global network.\n- Does not primarily cache content at edge locations.\n- Supports HTTP, TCP and UDP.\n- Suitable for gaming, IoT using MQTT, VoIP, applications requiring static IP addresses, and fast Regional failover.\n\nChoose CloudFront for content delivery and caching. Choose Global Accelerator for application traffic acceleration, static IP addresses and fast failover.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "f6fdd1e9-f33e-4851-98c8-235067ad5002",
+      "questionText": "What are the nine web layer and application layer architectures compared in this lecture?",
+      "answerText": "1. EC2 with an Elastic IP.\n2. EC2 with Route 53.\n3. ALB + Auto Scaling Group (ASG).\n4. ALB + ECS on EC2.\n5. ALB + ECS on Fargate.\n6. ALB + Lambda.\n7. API Gateway + Lambda.\n8. API Gateway + AWS Service.\n9. API Gateway + HTTP backend.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "9f3f1625-d103-4531-b277-dcf8c91ba65b",
+      "questionText": "How does EC2 with an Elastic IP provide failover, and what are its advantages and limitations?",
+      "answerText": "A primary EC2 instance serves traffic using an Elastic IP, while a second EC2 instance remains on standby. During a failure, the Elastic IP is moved to the standby instance.\n\nAdvantages:\n- Quick failover.\n- Clients continue using the same static IP address.\n- Relatively cheap and simple.\n\nLimitation:\n- Does not scale horizontally because only one EC2 instance serves traffic at a time.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "18c9ebc7-7063-4594-88f8-c77fb56a3f32",
+      "questionText": "How does Route 53 provide DNS-based load balancing across EC2 instances, and what limitations does DNS TTL introduce?",
+      "answerText": "Route 53 returns DNS A records that direct users to different EC2 instances. This distributes traffic through DNS responses.\n\nLimitations:\n- Clients may cache outdated DNS results.\n- If an instance is terminated, some clients may continue trying to reach it until their cached DNS information expires.\n- New instances may not receive their full share of traffic immediately because clients must re-resolve DNS.\n- Health checks do not eliminate the delay caused by cached DNS results.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "22afbb55-df9b-46bc-bc66-139255b66698",
+      "questionText": "Why might a client need to perform another DNS query when using Route 53 for DNS-based load balancing?",
+      "answerText": "If a hostname resolution result points to an unavailable EC2 instance, the client may need logic to force another DNS query and obtain updated DNS results so it can try another destination.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "fc8329c3-9eef-429f-84e5-c5c49302c0b3",
+      "questionText": "How does an ALB combined with an Auto Scaling Group distribute traffic and handle unhealthy EC2 instances?",
+      "answerText": "Route 53 points to the ALB using an alias record. The ALB performs health checks and distributes traffic across EC2 instances managed by an Auto Scaling Group, typically across multiple Availability Zones.\n\nThe ALB does not send users to instances that are out of service.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "fed8bf96-9876-481b-9d05-81e4219da17a",
+      "questionText": "Why can scaling an ALB + ASG architecture take several minutes, and how can an AMI help?",
+      "answerText": "Scaling requires:\n1. Starting the EC2 instance.\n2. Running its user data bootstrap script.\n3. Getting the instance ready to serve traffic.\n\nAn AMI that already contains the required configuration and application components can reduce startup time.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "fff5cc7f-0ec9-48d8-86d0-7d1d93a8721c",
+      "questionText": "What are the ALB and EC2 scaling considerations in an ALB + ASG architecture?",
+      "answerText": "- The ALB is elastic, but may not immediately handle sudden, massive traffic peaks. It may need to be pre-warmed when a large increase is expected.\n- Overloaded instances may lose requests, requiring clients to retry.\n- CloudWatch can be used to scale the ASG.\n- Cross-zone load balancing can distribute traffic evenly across Availability Zones.\n- The instructor suggests a CPU target utilization of approximately 40%–70%, depending on the application.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "f2a1db06-be43-4e30-9080-d0ef6ae5784a",
+      "questionText": "How does ALB + ECS on EC2 differ from ALB + ASG, and what is dynamic port mapping?",
+      "answerText": "Instead of running the application directly on EC2 instances, the instances run Docker containers managed by ECS.\n\nDynamic port mapping allows multiple tasks of the same application to run on one EC2 instance, potentially maximizing instance utilization.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "f1e85af0-d9b2-4ed1-905f-70a69dacd14d",
+      "questionText": "Why can scaling ECS on EC2 be difficult?",
+      "answerText": "Two scaling mechanisms must be coordinated:\n1. Auto Scaling Group scaling for the EC2 instances.\n2. ECS service auto-scaling for the tasks.\n\nSeparate scaling rules may be required for the EC2 infrastructure and the ECS service.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "064a1ef0-ff03-4fcc-b6be-d2c4d104af38",
+      "questionText": "How does ALB + ECS on Fargate simplify scaling compared with ALB + ECS on EC2?",
+      "answerText": "Fargate removes the need to manage EC2 instances and an Auto Scaling Group. ECS service auto-scaling manages the tasks, which are launched on the AWS network.\n\nBecause there is no need to launch an EC2 instance first, new capacity can become available more quickly.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "e0098edf-87fb-4187-9f1b-fcc793ae7ace",
+      "questionText": "In ALB + ECS on Fargate, which tier is serverless, and how does the instructor describe the ALB?",
+      "answerText": "The application tier is serverless because it runs on Fargate.\n\nThe instructor describes the ALB as managed rather than serverless because it does not scale in the same way.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "0dd1fb53-6273-4802-8cd3-229cc6a71f6b",
+      "questionText": "How does an ALB integrate with Lambda, and when is this architecture useful?",
+      "answerText": "An ALB can use Lambda functions as target groups, exposing Lambda functions through HTTP or HTTPS.\n\nIt is useful when:\n- A simple HTTP/HTTPS interface is needed without all API Gateway features.\n- Lambda's automatic scaling is beneficial.\n- Cost savings are important.\n- A hybrid microservices architecture needs both ECS and Lambda.\n- AWS WAF is needed in front of the ALB.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "bca44096-669e-4a20-a8ce-03daad6f455e",
+      "questionText": "Why might ECS be recommended instead of Lambda when an application requires Docker containers?",
+      "answerText": "Lambda uses specific runtimes or custom runtimes. When Docker containers are required, the instructor recommends using ECS instead.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "b5f2177a-0150-4776-9213-0063f9d02665",
+      "questionText": "What are the main features and scaling limits discussed for API Gateway + Lambda?",
+      "answerText": "API Gateway + Lambda is fully serverless, scales automatically, and charges based on requests.\n\nAPI Gateway features include:\n- Authentication.\n- Rate limiting.\n- Caching.\n- API keys.\n\nThe instructor identifies these soft limits:\n- API Gateway: 10,000 requests per second.\n- Lambda: 1,000 concurrent executions.\n\nBoth limits can be increased.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "83caf655-f173-4636-913f-7ca52446cc73",
+      "questionText": "How can Lambda cold starts affect API Gateway + Lambda, and what service supports request tracing?",
+      "answerText": "Lambda cold starts can add latency to some requests. Latency may become more noticeable when multiple services or architectures are chained together.\n\nAWS X-Ray integrates with API Gateway to provide request tracing throughout the infrastructure.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "ceafd393-5ef1-49c1-b18a-0f6867fcfe32",
+      "questionText": "Why is direct API Gateway integration with SQS preferable to using Lambda as an intermediary?",
+      "answerText": "Instead of Client → API Gateway → Lambda → SQS, the recommended architecture is Client → API Gateway → SQS.\n\nDirect integration:\n- Reduces latency.\n- Reduces cost.\n- Avoids invoking Lambda.\n- Does not consume Lambda concurrency capacity.\n- Avoids maintaining custom Lambda code.\n- Exposes the AWS service securely through API Gateway.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "9308bffd-8939-4c64-a356-f75cdd791752",
+      "questionText": "Which AWS services can API Gateway integrate with directly, and what payload limitation should be considered?",
+      "answerText": "Examples include:\n- Amazon SQS.\n- Amazon SNS.\n- AWS Step Functions.\n\nAPI Gateway has a 10 MB payload limit, which can be problematic when using it as a proxy for S3.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "6663696f-7f75-4004-bd14-2970460b9616",
+      "questionText": "When would you use API Gateway in front of an HTTP backend such as an ALB?",
+      "answerText": "When an existing HTTP backend needs API Gateway features such as authentication, rate control, API keys, and caching.\n\nThe backend could be an on-premises server, an ALB, or a third-party HTTP service.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "b41fe92b-4ac3-4b7d-8249-b1a0853e857d",
+      "questionText": "What is AWS Outposts, and what is its use case?\n\n_hybrid cloud_",
+      "answerText": "AWS Outposts is a fully managed service that provides AWS infrastructure, services, APIs, and tools through server racks installed in a customer's on-premises data center.\n\n**Use cases:**\n- Hybrid cloud environments where businesses want a consistent AWS experience across cloud and on-premises infrastructure.\n- Low-latency access to on-premises systems.\n- Local data processing when data must remain within the customer's data center.\n- Data residency requirements.\n- Gradual migration from traditional on-premises infrastructure to AWS.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    },
+    {
+      "questionId": "e9bd8b40-245a-4d59-a80e-9efe772c7ad4",
+      "questionText": "What is an AWS Local Zone, and what are its use cases?",
+      "answerText": "An AWS Local Zone extends an AWS Region into an additional geographic location, allowing selected AWS services to run closer to end users.\n\n**Use cases:**\n- Running latency-sensitive applications.\n- Providing low-latency access to users in specific geographic locations.\n- Deploying compute, storage, and database resources closer to users.\n- Supporting applications that need faster access to local users, such as deploying an EC2 instance in Boston for users in Boston.",
+      "tags": [
+        "aws-section-5"
+      ],
+      "domains": [
+        "general"
+      ]
+    }
+  ]
+}

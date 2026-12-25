@@ -3,6 +3,7 @@
 Extract Q/A blocks from lecture notes and emit section artifacts.
 
 Supports delimiters:
+  __QUESTION_START__ / __QUESTION_ANSWER__ / __QUESTION_END__
   __QUESTION__ / __ANSWER__ / __QUESTION_END__
   _QUESTION_ / _ANSWER_ / _END_QUESTION
   **QUESTION** / **ANSWER** / **QUESTION_END**
@@ -78,6 +79,18 @@ def find_next_question_start(
 ) -> tuple[int, int, tuple[str, str, str], bool] | None:
     candidates: list[tuple[int, int, tuple[str, str, str], bool]] = []
 
+    start_i = text.find("__QUESTION_START__", pos)
+    if start_i != -1:
+        research_start = _research_prefix_start(text, start_i)
+        candidates.append(
+            (
+                start_i,
+                research_start if research_start is not None else start_i,
+                ("__QUESTION_START__", "__QUESTION_ANSWER__", "__QUESTION_END__"),
+                research_start is not None,
+            )
+        )
+
     i = text.find("__QUESTION__", pos)
     if i != -1:
         research_start = _research_prefix_start(text, i)
@@ -123,7 +136,12 @@ def _find_answer_pos(text: str, after_q: int, q_mark: str) -> int:
     if q_mark == "_QUESTION_":
         m = _RE_A_SINGLE.search(text, after_q)
         return m.start() if m else -1
-    a_mark = "__ANSWER__" if q_mark == "__QUESTION__" else "**ANSWER**"
+    if q_mark == "__QUESTION_START__":
+        a_mark = "__QUESTION_ANSWER__"
+    elif q_mark == "__QUESTION__":
+        a_mark = "__ANSWER__"
+    else:
+        a_mark = "**ANSWER**"
     return text.find(a_mark, after_q)
 
 
@@ -131,7 +149,11 @@ def _find_end_pos(text: str, after_a: int, q_mark: str) -> int:
     if q_mark == "_QUESTION_":
         m = _RE_END_SINGLE.search(text, after_a)
         return m.start() if m else -1
-    e_mark = "__QUESTION_END__" if q_mark == "__QUESTION__" else "**QUESTION_END**"
+    e_mark = (
+        "__QUESTION_END__"
+        if q_mark in {"__QUESTION__", "__QUESTION_START__"}
+        else "**QUESTION_END**"
+    )
     return text.find(e_mark, after_a)
 
 
@@ -176,9 +198,13 @@ def _is_structural_line(line: str) -> bool:
         "**QUESTION**",
         "**ANSWER**",
         "**QUESTION_END**",
+        "__QUESTION_START__",
+        "__QUESTION_ANSWER__",
         "__QUESTION__",
         "__ANSWER__",
         "__QUESTION_END__",
+        "__TODO_START__",
+        "__TODO_END__",
         "_QUESTION_",
         "_ANSWER_",
         "_END_QUESTION",
@@ -222,7 +248,16 @@ def extract_research_prompts(text: str) -> list[ResearchPrompt]:
 
 
 def extract_todo_prompts(text: str) -> list[ResearchPrompt]:
-    return _extract_marker_prompts(text, _RE_TODO_MARKER)
+    prompts = _extract_marker_prompts(text, _RE_TODO_MARKER)
+    for match in re.finditer(
+        r"__TODO_START__\s*(.*?)\s*__TODO_END__",
+        text,
+        flags=re.DOTALL,
+    ):
+        body = match.group(1).strip()
+        if body:
+            prompts.append(ResearchPrompt(question=body))
+    return prompts
 
 
 def _marker_removal_ranges(text: str, marker_regex: re.Pattern[str]) -> list[tuple[int, int]]:
@@ -309,18 +344,28 @@ def _section_label(section_num: int) -> str:
 
 def discover_section_lecture_files(lectures_dir: Path, section_raw: str) -> list[Path]:
     section_num = _section_int(section_raw)
-    lecture_pattern = re.compile(r"^(\d+)-section-(\d+)-.+\.md$", re.IGNORECASE)
+    lecture_patterns = (
+        re.compile(r"^(\d+)-section-(\d+)-.+\.md$", re.IGNORECASE),
+        re.compile(r"^(\d+)-(\d+)-.+\.md$", re.IGNORECASE),
+    )
     matches: list[tuple[int, Path]] = []
+    seen: set[Path] = set()
 
     for path in lectures_dir.iterdir():
         if not path.is_file() or path.suffix.lower() != ".md":
             continue
-        m = lecture_pattern.match(path.name)
-        if not m:
+        if path.name.endswith("-questions.md"):
             continue
-        if int(m.group(2)) != section_num:
-            continue
-        matches.append((int(m.group(1)), path))
+        for lecture_pattern in lecture_patterns:
+            m = lecture_pattern.match(path.name)
+            if not m:
+                continue
+            if int(m.group(2)) != section_num:
+                continue
+            if path not in seen:
+                matches.append((int(m.group(1)), path))
+                seen.add(path)
+            break
 
     matches.sort(key=lambda pair: pair[0])
     return [path for _, path in matches]
